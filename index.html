@@ -1247,31 +1247,37 @@
       showToast('Harga & arah dari AI diterapkan!');
     }
 
-    var activeVisionModel = localStorage.getItem('xau_groq_vision_model') || 'meta-llama/llama-4-scout-17b-16e-instruct';
+    var activeVisionModel = localStorage.getItem('xau_groq_vision_model') || '';
 
-    async function resolveGroqVisionModel(apiKey) {
-      var preferred = [
-        'meta-llama/llama-4-scout-17b-16e-instruct',
-        'meta-llama/llama-4-maverick-17b-128e-instruct',
-        'llama-3.2-90b-vision-preview',
-        'llama-3.2-11b-vision-preview'
-      ];
+    async function getCandidateVisionModels(apiKey) {
+      var candidates = [];
+      if (activeVisionModel) candidates.push(activeVisionModel);
       try {
         var mRes = await fetch('https://api.groq.com/openai/v1/models', {
           headers: { 'Authorization': 'Bearer ' + apiKey }
         });
         var mData = await mRes.json();
-        var ids = (mData && Array.isArray(mData.data)) ? mData.data.map(function(m) { return m.id; }) : [];
-        for (var i = 0; i < preferred.length; i++) {
-          if (ids.indexOf(preferred[i]) !== -1) return preferred[i];
+        if (mData && Array.isArray(mData.data)) {
+          var ids = mData.data.map(function(m) { return String(m.id); });
+          var visionIds = ids.filter(function(id) {
+            var low = id.toLowerCase();
+            return low.indexOf('vision') !== -1 || low.indexOf('scout') !== -1 || low.indexOf('maverick') !== -1 || low.indexOf('vl') !== -1 || low.indexOf('4o') !== -1 || low.indexOf('omni') !== -1;
+          });
+          visionIds.forEach(function(id) {
+            if (candidates.indexOf(id) === -1) candidates.push(id);
+          });
         }
-        var visionIds = ids.filter(function(id) {
-          var low = String(id).toLowerCase();
-          return low.indexOf('vision') !== -1 || low.indexOf('scout') !== -1 || low.indexOf('maverick') !== -1 || low.indexOf('vl') !== -1;
-        });
-        if (visionIds.length > 0) return visionIds[0];
       } catch (e) {}
-      return null;
+      var fallbacks = [
+        'meta-llama/llama-4-scout-17b-16e-instruct',
+        'meta-llama/llama-4-maverick-17b-128e-instruct',
+        'llama-3.2-90b-vision-preview',
+        'llama-3.2-11b-vision-preview'
+      ];
+      fallbacks.forEach(function(fb) {
+        if (candidates.indexOf(fb) === -1) candidates.push(fb);
+      });
+      return candidates;
     }
 
     async function runVisionAI() {
@@ -1315,49 +1321,43 @@
       if (imgData2) userContent.push({ type: 'image_url', image_url: { url: imgData2 } });
 
       try {
-        var res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-          method: 'POST',
-          headers: {
-            'Authorization': 'Bearer ' + apiKey,
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            model: activeVisionModel,
-            messages: [{ role: 'user', content: userContent }],
-            temperature: 0.2,
-            max_tokens: 1000
-          })
-        });
+        var modelsToTry = await getCandidateVisionModels(apiKey);
+        var data = null;
+        var lastErrorMsg = 'Gagal memproses gambar.';
 
-        var data = await res.json();
-        if (data.error) {
-          var errMsg = data.error.message || '';
-          if (errMsg.toLowerCase().indexOf('model') !== -1 || errMsg.toLowerCase().indexOf('does not exist') !== -1) {
-            outBox.textContent = 'Mencari model Vision Groq yang aktif di akun Anda...';
-            var discovered = await resolveGroqVisionModel(apiKey);
-            if (discovered) {
-              activeVisionModel = discovered;
-              localStorage.setItem('xau_groq_vision_model', discovered);
-              var retryRes = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-                method: 'POST',
-                headers: {
-                  'Authorization': 'Bearer ' + apiKey,
-                  'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({
-                  model: discovered,
-                  messages: [{ role: 'user', content: userContent }],
-                  temperature: 0.2,
-                  max_tokens: 1000
-                })
-              });
-              data = await retryRes.json();
+        for (var idx = 0; idx < modelsToTry.length; idx++) {
+          var mName = modelsToTry[idx];
+          outBox.textContent = 'Menganalisa chart dengan model ' + mName + '...';
+          var res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+            method: 'POST',
+            headers: {
+              'Authorization': 'Bearer ' + apiKey,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              model: mName,
+              messages: [{ role: 'user', content: userContent }],
+              temperature: 0.2,
+              max_tokens: 1000
+            })
+          });
+
+          var currentData = await res.json();
+          if (!currentData.error && currentData.choices && currentData.choices[0]) {
+            data = currentData;
+            activeVisionModel = mName;
+            localStorage.setItem('xau_groq_vision_model', mName);
+            break;
+          } else {
+            lastErrorMsg = (currentData.error && currentData.error.message) ? currentData.error.message : lastErrorMsg;
+            if (lastErrorMsg.toLowerCase().indexOf('api key') !== -1 || lastErrorMsg.toLowerCase().indexOf('invalid') !== -1 || lastErrorMsg.toLowerCase().indexOf('unauthorized') !== -1) {
+              break;
             }
           }
         }
 
-        if (data.error) {
-          outBox.textContent = 'Error Groq API: ' + (data.error.message || 'Gagal memproses gambar.');
+        if (!data || data.error) {
+          outBox.textContent = 'Error Groq API: ' + lastErrorMsg;
         } else {
           var rawText = data.choices[0].message.content || '';
           var jsonMatch = rawText.match(/<SMC_JSON>([\s\S]*?)<\/SMC_JSON>/i);
