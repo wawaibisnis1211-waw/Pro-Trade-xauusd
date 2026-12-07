@@ -1,0 +1,1478 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <title>XAU/USD Pro Trader</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-2: #1c2842;
+      --border: #2a3958;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --gold: #f59e0b;
+      --gold-dark: #d97706;
+      --gold-soft: rgba(245, 158, 11, 0.14);
+      --green: #10b981;
+      --green-soft: rgba(16, 185, 129, 0.15);
+      --red: #ef4444;
+      --red-soft: rgba(239, 68, 68, 0.15);
+      --blue: #3b82f6;
+      --blue-soft: rgba(59, 130, 246, 0.15);
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 92px;
+      min-height: 100vh;
+    }
+
+    /* Header */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(11, 17, 32, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, var(--gold), #fbbf24);
+      color: #0f172a;
+      font-weight: 800;
+      font-size: 13px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      letter-spacing: 0.5px;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .clock-box {
+      text-align: right;
+    }
+
+    .clock-time {
+      font-size: 14px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--gold);
+    }
+
+    .session-pill {
+      display: inline-block;
+      margin-top: 2px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 99px;
+      background: var(--green-soft);
+      color: var(--green);
+    }
+
+    .session-pill.off {
+      background: rgba(148, 163, 184, 0.15);
+      color: var(--muted);
+    }
+
+    /* Drawdown Guard Banner */
+    .guard-banner {
+      margin: 12px 16px 0;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: var(--red-soft);
+      border: 1px solid var(--red);
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .guard-banner.active {
+      display: flex;
+    }
+
+    .guard-banner.safe {
+      display: flex;
+      background: var(--surface);
+      border-color: var(--border);
+    }
+
+    .guard-text {
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .guard-title {
+      font-weight: 800;
+      font-size: 13px;
+      margin-bottom: 2px;
+    }
+
+    /* Container & Cards */
+    .container {
+      padding: 14px 16px;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .tab-pane {
+      display: none;
+    }
+
+    .tab-pane.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #fff;
+    }
+
+    /* Form Controls - Large Touch Targets */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 16px;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--gold);
+    }
+
+    /* Segmented Toggle */
+    .seg-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+
+    .seg-btn.active {
+      background: var(--gold);
+      color: #0f172a;
+    }
+
+    .seg-btn.buy.active {
+      background: var(--green);
+      color: #fff;
+    }
+
+    .seg-btn.sell.active {
+      background: var(--red);
+      color: #fff;
+    }
+
+    /* Preset Pills */
+    .pill-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .pill-btn {
+      flex: 1;
+      padding: 10px 6px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .pill-btn:active, .pill-btn.selected {
+      background: var(--gold-soft);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    /* Result Highlight Box */
+    .result-hero {
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      border: 1px solid var(--gold);
+      border-radius: 16px;
+      padding: 16px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    .result-label {
+      font-size: 12px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+
+    .result-lot {
+      font-size: 36px;
+      font-weight: 800;
+      color: var(--gold);
+      margin: 4px 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .result-sub {
+      display: flex;
+      justify-content: space-around;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .result-sub div span {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .result-sub div strong {
+      font-size: 14px;
+    }
+
+    /* Buttons */
+    .btn {
+      width: 100%;
+      padding: 14px;
+      border-radius: 14px;
+      border: none;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.1s;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+      color: #0f172a;
+    }
+
+    .btn-blue {
+      background: var(--blue);
+      color: #fff;
+    }
+
+    .btn-green {
+      background: var(--green);
+      color: #fff;
+    }
+
+    .btn-outline {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-sm {
+      padding: 10px 12px;
+      font-size: 13px;
+      border-radius: 10px;
+    }
+
+    /* Checklist Items */
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 14px;
+      border-radius: 14px;
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+
+    .check-item.checked {
+      border-color: var(--green);
+      background: var(--green-soft);
+    }
+
+    .check-box {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      border: 2px solid var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .check-item.checked .check-box {
+      background: var(--green);
+      border-color: var(--green);
+      color: #0f172a;
+    }
+
+    .check-info strong {
+      display: block;
+      font-size: 14px;
+      margin-bottom: 2px;
+    }
+
+    .check-info span {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .score-bar {
+      height: 10px;
+      background: var(--bg);
+      border-radius: 99px;
+      overflow: hidden;
+      margin: 10px 0;
+    }
+
+    .score-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--gold);
+      transition: width 0.3s, background 0.3s;
+    }
+
+    /* Screenshot Upload Zones */
+    .upload-zone {
+      border: 2px dashed var(--border);
+      border-radius: 14px;
+      padding: 16px 12px;
+      text-align: center;
+      background: var(--bg);
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .upload-zone.has-img {
+      border-style: solid;
+      border-color: var(--gold);
+      padding: 8px;
+    }
+
+    .upload-zone img {
+      width: 100%;
+      max-height: 160px;
+      object-fit: cover;
+      border-radius: 10px;
+      display: block;
+    }
+
+    .upload-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--gold-soft);
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+
+    .remove-img-btn {
+      margin-top: 6px;
+      background: var(--red-soft);
+      color: var(--red);
+      border: 1px solid var(--red);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    /* AI Output Box */
+    .ai-output {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      font-size: 14px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      margin-top: 12px;
+    }
+
+    /* Journal List */
+    .trade-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .badge-dir {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 6px;
+      text-transform: uppercase;
+    }
+
+    .badge-buy { background: var(--green-soft); color: var(--green); }
+    .badge-sell { background: var(--red-soft); color: var(--red); }
+
+    .del-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(19, 28, 49, 0.97);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+      z-index: 50;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 2px;
+      cursor: pointer;
+      border-radius: 10px;
+    }
+
+    .nav-btn.active {
+      color: var(--gold);
+      background: var(--gold-soft);
+    }
+
+    .nav-icon {
+      font-size: 18px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1e293b;
+      color: #fff;
+      border: 1px solid var(--gold);
+      padding: 10px 18px;
+      border-radius: 99px;
+      font-size: 13px;
+      font-weight: 700;
+      z-index: 100;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="toast" class="toast"></div>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-top">
+      <div class="brand">
+        <div class="brand-badge">XAU/USD</div>
+        <div>
+          <div class="brand-title">Pro Trader</div>
+          <div style="font-size: 11px; color: var(--muted);" id="headerSetupBadge">SMC Score: 0%</div>
+        </div>
+      </div>
+      <div class="clock-box">
+        <div class="clock-time" id="wibClock">--:--:-- WIB</div>
+        <div class="session-pill" id="sessionBadge">Memuat Sesi...</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Daily Drawdown Guard Banner -->
+  <div id="guardBanner" class="guard-banner safe">
+    <div class="guard-text">
+      <div class="guard-title" id="guardTitle">Guard Harian: Aman</div>
+      <div id="guardDesc" style="color: var(--muted);">Loss hari ini: 0x SL ($0.00)</div>
+    </div>
+    <button class="btn-outline btn-sm" style="width:auto;" onclick="switchTab('journal')">Atur</button>
+  </div>
+
+  <main class="container">
+
+    <!-- TAB 1: KALKULATOR LOT -->
+    <section id="tab-calc" class="tab-pane active">
+      <div class="result-hero">
+        <div class="result-label">Ukuran Lot Ideal XAU/USD</div>
+        <div class="result-lot" id="resLot">0.01</div>
+        <div class="result-sub">
+          <div>
+            <span>Risiko Maks</span>
+            <strong style="color: var(--red);" id="resRiskAmt">$10.00</strong>
+          </div>
+          <div>
+            <span>Jarak SL</span>
+            <strong id="resSlPips">30.0 pips</strong>
+          </div>
+          <div>
+            <span>Potensi TP / RR</span>
+            <strong style="color: var(--green);" id="resReward">1 : 2.0</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Parameter Modal & Risiko</span>
+          <button class="btn-outline btn-sm" style="width:auto;" onclick="pasteSignal()">Tempel Sinyal</button>
+        </div>
+
+        <div class="seg-group">
+          <button type="button" class="seg-btn active" id="btnAccUSD" onclick="setAccountType('USD')">Akun USD ($)</button>
+          <button type="button" class="seg-btn" id="btnAccUSC" onclick="setAccountType('USC')">Akun Sen (USC)</button>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label id="lblBalance">Modal Saldo (USD)</label>
+            <input type="number" id="balance" value="500" step="any" oninput="calcLot()" />
+          </div>
+          <div class="field">
+            <label>Risiko per Trade (%)</label>
+            <input type="number" id="riskPct" value="2" step="0.1" oninput="calcLot()" />
+          </div>
+        </div>
+
+        <div class="pill-row">
+          <button type="button" class="pill-btn" onclick="setRiskPreset(1)">1% Aman</button>
+          <button type="button" class="pill-btn selected" onclick="setRiskPreset(2)">2% Ideal</button>
+          <button type="button" class="pill-btn" onclick="setRiskPreset(3)">3% Agresif</button>
+          <button type="button" class="pill-btn" onclick="setRiskPreset(5)">5% High</button>
+        </div>
+
+        <div class="seg-group">
+          <button type="button" class="seg-btn buy active" id="btnDirBuy" onclick="setDirection('BUY')">BUY (Long)</button>
+          <button type="button" class="seg-btn sell" id="btnDirSell" onclick="setDirection('SELL')">SELL (Short)</button>
+        </div>
+
+        <div class="grid-3">
+          <div class="field">
+            <label>Harga Entry</label>
+            <input type="number" id="entryPrice" value="2650.00" step="0.01" oninput="syncFromPrices()" />
+          </div>
+          <div class="field">
+            <label>Stop Loss</label>
+            <input type="number" id="slPrice" value="2647.00" step="0.01" oninput="syncFromPrices()" />
+          </div>
+          <div class="field">
+            <label>Take Profit</label>
+            <input type="number" id="tpPrice" value="2656.00" step="0.01" oninput="syncFromPrices()" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Atau Langsung Isi Jarak SL (Pips — 1 pip = 0.10 poin)</label>
+          <input type="number" id="slPipsInput" value="30" step="0.5" oninput="syncFromPips()" />
+        </div>
+
+        <div class="grid-2" style="margin-top: 8px;">
+          <button type="button" class="btn btn-outline" onclick="copyTradePlan()">Salin Rencana</button>
+          <button type="button" class="btn btn-gold" onclick="sendToAI()">Kirim ke AI</button>
+        </div>
+        <button type="button" class="btn btn-green" style="margin-top: 10px;" onclick="sendToJournal()">Catat ke Jurnal</button>
+      </div>
+    </section>
+
+    <!-- TAB 2: CHECKLIST SMC / ICT -->
+    <section id="tab-smc" class="tab-pane">
+      <div class="card">
+        <div class="card-title">
+          <span>Konfluensi Setup SMC / ICT</span>
+          <span id="smcScoreText" style="color: var(--gold); font-weight: 800;">0%</span>
+        </div>
+        <div class="score-bar">
+          <div class="score-fill" id="smcScoreBar"></div>
+        </div>
+        <div id="smcVerdict" style="font-size: 13px; color: var(--muted); margin-bottom: 12px;">
+          Centang minimal 4 kriteria (67%+) sebelum menekan tombol Buy/Sell.
+        </div>
+
+        <div id="checklistContainer"></div>
+
+        <div class="grid-2" style="margin-top: 12px;">
+          <button type="button" class="btn btn-outline" onclick="resetChecklist()">Reset Centang</button>
+          <button type="button" class="btn btn-gold" onclick="switchTab('ai')">Lanjut Analisa AI</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: VISION AI SCREENSHOT MT4/MT5 -->
+    <section id="tab-ai" class="tab-pane">
+      <div class="card">
+        <div class="card-title">
+          <span>Vision AI Multi-Timeframe</span>
+          <span style="font-size: 11px; color: var(--green);">MT4 / MT5 Ready</span>
+        </div>
+
+        <div class="field">
+          <label>Groq API Key (Tersimpan aman di HP)</label>
+          <input type="password" id="groqApiKey" placeholder="gsk_xxxxxxxxxxxxxxxxxxxx" onchange="saveApiKey()" />
+        </div>
+
+        <div class="grid-2" style="margin-bottom: 12px;">
+          <!-- Screenshot 1: HTF -->
+          <div>
+            <input type="file" id="imgInput1" accept="image/*" style="display:none" onchange="handleImageUpload(1, this)" />
+            <div class="upload-zone" id="dropZone1" onclick="document.getElementById('imgInput1').click()">
+              <div class="upload-tag">1. HTF (H1 / M15)</div>
+              <div id="preview1">
+                <div style="font-size: 24px; margin: 4px 0;">📊</div>
+                <div style="font-size: 12px; font-weight: 700;">Upload Chart Utama</div>
+                <div style="font-size: 11px; color: var(--muted);">Struktur & Liquidity</div>
+              </div>
+            </div>
+            <button type="button" id="remBtn1" class="remove-img-btn" style="display:none;" onclick="removeImage(1)">Hapus Gambar 1</button>
+          </div>
+
+          <!-- Screenshot 2: LTF -->
+          <div>
+            <input type="file" id="imgInput2" accept="image/*" style="display:none" onchange="handleImageUpload(2, this)" />
+            <div class="upload-zone" id="dropZone2" onclick="document.getElementById('imgInput2').click()">
+              <div class="upload-tag">2. LTF (M5 / M1)</div>
+              <div id="preview2">
+                <div style="font-size: 24px; margin: 4px 0;">🎯</div>
+                <div style="font-size: 12px; font-weight: 700;">Upload Chart Entry</div>
+                <div style="font-size: 11px; color: var(--muted);">Opsional (MSS/FVG)</div>
+              </div>
+            </div>
+            <button type="button" id="remBtn2" class="remove-img-btn" style="display:none;" onclick="removeImage(2)">Hapus Gambar 2</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Catatan Tambahan / Rencana Trade</label>
+          <textarea id="aiNotes" rows="3" placeholder="Contoh: Harga baru sweep Asian High di sesi London, cari konfirmasi sell di FVG M5..."></textarea>
+        </div>
+
+        <button type="button" class="btn btn-gold" id="btnRunAI" onclick="runVisionAI()">
+          Analisa Screenshot Sekarang
+        </button>
+
+        <div id="aiResultBox" class="ai-output" style="display:none;"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: JURNAL & GUARD HARIAN -->
+    <section id="tab-journal" class="tab-pane">
+      <!-- Stats -->
+      <div class="card">
+        <div class="card-title">
+          <span>Performa Trading</span>
+          <span id="winRateBadge" style="color: var(--green); font-weight: 800;">WR: 0%</span>
+        </div>
+        <div class="grid-3" style="text-align: center;">
+          <div style="background: var(--bg); padding: 10px; border-radius: 12px;">
+            <div style="font-size: 11px; color: var(--muted);">Total Trade</div>
+            <div style="font-size: 18px; font-weight: 800;" id="statTotal">0</div>
+          </div>
+          <div style="background: var(--bg); padding: 10px; border-radius: 12px;">
+            <div style="font-size: 11px; color: var(--muted);">Net PnL (USD)</div>
+            <div style="font-size: 18px; font-weight: 800;" id="statNet">$0.00</div>
+          </div>
+          <div style="background: var(--bg); padding: 10px; border-radius: 12px;">
+            <div style="font-size: 11px; color: var(--muted);">Loss Hari Ini</div>
+            <div style="font-size: 18px; font-weight: 800; color: var(--red);" id="statTodayLoss">0x</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Daily Drawdown Settings -->
+      <div class="card">
+        <div class="card-title"><span>Pengaman Batas Rugi Harian</span></div>
+        <div class="grid-2">
+          <div class="field" style="margin-bottom:0;">
+            <label>Maksimal SL / Hari</label>
+            <input type="number" id="maxDailySL" value="2" min="1" max="10" onchange="saveGuardSettings()" />
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label>Batas Rugi Harian ($)</label>
+            <input type="number" id="maxDailyLossUsd" value="30" min="1" step="any" onchange="saveGuardSettings()" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Input Trade Form -->
+      <div class="card">
+        <div class="card-title"><span>Catat Hasil Transaksi</span></div>
+        <div class="grid-2">
+          <div class="field">
+            <label>Arah & Akun</label>
+            <select id="jDir">
+              <option value="BUY (USD)">BUY — Akun USD</option>
+              <option value="SELL (USD)">SELL — Akun USD</option>
+              <option value="BUY (USC)">BUY — Akun USC</option>
+              <option value="SELL (USC)">SELL — Akun USC</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Lot</label>
+            <input type="number" id="jLot" value="0.01" step="0.01" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>Profit / Loss (sesuai akun)</label>
+            <input type="number" id="jPnl" placeholder="Contoh: 25 atau -10" step="any" />
+          </div>
+          <div class="field">
+            <label>Setup / Catatan</label>
+            <input type="text" id="jNote" placeholder="SMC 83% - Sweep + FVG" />
+          </div>
+        </div>
+        <button type="button" class="btn btn-green" onclick="addTrade()">Simpan ke Jurnal</button>
+      </div>
+
+      <!-- History & Backup -->
+      <div class="card">
+        <div class="card-title">
+          <span>Riwayat Transaksi</span>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="btn-outline btn-sm" style="width:auto;" onclick="exportJSON()">Backup</button>
+            <button type="button" class="btn-outline btn-sm" style="width:auto;" onclick="document.getElementById('importFile').click()">Restore</button>
+            <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(this)" />
+          </div>
+        </div>
+        <div id="journalList"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" id="nav-calc" onclick="switchTab('calc')">
+      <span class="nav-icon">🧮</span>
+      <span>Kalkulator</span>
+    </button>
+    <button class="nav-btn" id="nav-smc" onclick="switchTab('smc')">
+      <span class="nav-icon">☑️</span>
+      <span>SMC Setup</span>
+    </button>
+    <button class="nav-btn" id="nav-ai" onclick="switchTab('ai')">
+      <span class="nav-icon">📸</span>
+      <span>Vision AI</span>
+    </button>
+    <button class="nav-btn" id="nav-journal" onclick="switchTab('journal')">
+      <span class="nav-icon">📒</span>
+      <span>Jurnal</span>
+    </button>
+  </nav>
+
+  <script>
+    // State
+    let accountType = 'USD';
+    let direction = 'BUY';
+    let imgData1 = null;
+    let imgData2 = null;
+
+    const smcCriteria = [
+      { id: 'c1', title: 'HTF Bias Searah (H4 / H1)', desc: 'Struktur pasar utama mendukung arah entry' },
+      { id: 'c2', title: 'Liquidity Sweep Terjadi', desc: 'High/Low sesi sebelumnya atau Equal High/Low tersapu' },
+      { id: 'c3', title: 'Market Structure Shift (MSS)', desc: 'Perubahan struktur jelas dengan displacement candle' },
+      { id: 'c4', title: 'Area POI Valid (FVG / Order Block)', desc: 'Harga masuk ke zona premium/discount yang bersih' },
+      { id: 'c5', title: 'Sesi Aktif (London / NY Killzone)', desc: 'Volume tinggi, bukan jam rollover sepi' },
+      { id: 'c6', title: 'Korelasi Pair / DXY Mendukung', desc: 'Tidak bertabrakan dengan rilis news High Impact' }
+    ];
+
+    // Toast helper
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2400);
+    }
+
+    // Navigation
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-pane').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+      document.getElementById('tab-' + tab).classList.add('active');
+      document.getElementById('nav-' + tab).classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // WIB Clock & Market Session Detector
+    function updateClock() {
+      const now = new Date();
+      // Convert to WIB (UTC+7)
+      const utc = now.getTime() + (now.getTimezoneOffset() * 60000);
+      const wib = new Date(utc + (3600000 * 7));
+      const hh = String(wib.getHours()).padStart(2, '0');
+      const mm = String(wib.getMinutes()).padStart(2, '0');
+      const ss = String(wib.getSeconds()).padStart(2, '0');
+      document.getElementById('wibClock').textContent = `${hh}:${mm}:${ss} WIB`;
+
+      const h = wib.getHours();
+      const day = wib.getDay(); // 0=Sun, 6=Sat
+      const badge = document.getElementById('sessionBadge');
+
+      if (day === 0 || (day === 6 && h >= 4) || (day === 1 && h < 5)) {
+        badge.textContent = 'Market Tutup (Weekend)';
+        badge.className = 'session-pill off';
+      } else if (h >= 19 && h < 23) {
+        badge.textContent = '🔥 Overlap LDN - NY (Prime)';
+        badge.className = 'session-pill';
+      } else if (h >= 14 && h < 19) {
+        badge.textContent = '⚡ Sesi London Aktif';
+        badge.className = 'session-pill';
+      } else if (h >= 23 || h < 3) {
+        badge.textContent = '🇺🇸 Sesi New York';
+        badge.className = 'session-pill';
+      } else if (h >= 6 && h < 14) {
+        badge.textContent = '🌏 Sesi Asia (Range)';
+        badge.className = 'session-pill off';
+      } else {
+        badge.textContent = '⏸ Rollover / Spread Lebar';
+        badge.className = 'session-pill off';
+      }
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // Calculator Logic
+    function setAccountType(type) {
+      accountType = type;
+      document.getElementById('btnAccUSD').classList.toggle('active', type === 'USD');
+      document.getElementById('btnAccUSC').classList.toggle('active', type === 'USC');
+      document.getElementById('lblBalance').textContent = type === 'USD' ? 'Modal Saldo (USD)' : 'Modal Saldo (USC / Sen)';
+      if (type === 'USC' && parseFloat(document.getElementById('balance').value) === 500) {
+        document.getElementById('balance').value = 5000;
+      } else if (type === 'USD' && parseFloat(document.getElementById('balance').value) === 5000) {
+        document.getElementById('balance').value = 500;
+      }
+      calcLot();
+    }
+
+    function setDirection(dir) {
+      direction = dir;
+      document.getElementById('btnDirBuy').classList.toggle('active', dir === 'BUY');
+      document.getElementById('btnDirSell').classList.toggle('active', dir === 'SELL');
+      syncFromPips();
+    }
+
+    function setRiskPreset(pct) {
+      document.getElementById('riskPct').value = pct;
+      document.querySelectorAll('.pill-btn').forEach(b => {
+        b.classList.toggle('selected', b.textContent.startsWith(pct + '%'));
+      });
+      calcLot();
+    }
+
+    function syncFromPrices() {
+      const entry = parseFloat(document.getElementById('entryPrice').value) || 0;
+      const sl = parseFloat(document.getElementById('slPrice').value) || 0;
+      if (entry > 0 && sl > 0) {
+        // 1 pip XAU/USD = 0.10 price move
+        const pips = Math.abs(entry - sl) * 10;
+        document.getElementById('slPipsInput').value = pips.toFixed(1);
+      }
+      calcLot();
+    }
+
+    function syncFromPips() {
+      const entry = parseFloat(document.getElementById('entryPrice').value) || 0;
+      const pips = parseFloat(document.getElementById('slPipsInput').value) || 0;
+      if (entry > 0 && pips > 0) {
+        const diff = pips / 10;
+        const sl = direction === 'BUY' ? entry - diff : entry + diff;
+        const tp = direction === 'BUY' ? entry + (diff * 2) : entry - (diff * 2);
+        document.getElementById('slPrice').value = sl.toFixed(2);
+        document.getElementById('tpPrice').value = tp.toFixed(2);
+      }
+      calcLot();
+    }
+
+    function calcLot() {
+      const bal = parseFloat(document.getElementById('balance').value) || 0;
+      const riskPct = parseFloat(document.getElementById('riskPct').value) || 0;
+      const slPips = parseFloat(document.getElementById('slPipsInput').value) || 0;
+      const entry = parseFloat(document.getElementById('entryPrice').value) || 0;
+      const tp = parseFloat(document.getElementById('tpPrice').value) || 0;
+
+      const riskMoney = bal * (riskPct / 100);
+      // Standard XAUUSD: 1.00 lot = $10 per pip (100 oz * $0.10).
+      // In USC account, 1.00 cent lot = 10 USC per pip, so formula is identical in account currency!
+      let lot = 0.01;
+      if (slPips > 0 && riskMoney > 0) {
+        lot = riskMoney / (slPips * 10);
+      }
+      lot = Math.max(0.01, Math.floor(lot * 100) / 100);
+
+      document.getElementById('resLot').textContent = lot.toFixed(2);
+      const unit = accountType === 'USD' ? '$' : 'USC ';
+      document.getElementById('resRiskAmt').textContent = unit + riskMoney.toFixed(2);
+      document.getElementById('resSlPips').textContent = slPips.toFixed(1) + ' pips';
+
+      // RR ratio
+      if (entry > 0 && tp > 0 && slPips > 0) {
+        const tpPips = Math.abs(tp - entry) * 10;
+        const rr = tpPips / slPips;
+        document.getElementById('resReward').textContent = '1 : ' + rr.toFixed(1);
+      } else {
+        document.getElementById('resReward').textContent = '-';
+      }
+    }
+
+    // One-tap Signal Parser
+    async function pasteSignal() {
+      let text = '';
+      try {
+        text = await navigator.clipboard.readText();
+      } catch (e) {
+        text = prompt('Tempel teks sinyal XAU/USD di sini:') || '';
+      }
+      if (!text) return;
+
+      const upper = text.toUpperCase();
+      if (upper.includes('SELL')) setDirection('SELL');
+      else if (upper.includes('BUY')) setDirection('BUY');
+
+      // Extract 4-digit gold prices like 2650.50 or 2650
+      const nums = text.match(/[1-3]\d{3}(?:\.\d{1,2})?/g);
+      if (nums && nums.length >= 1) {
+        document.getElementById('entryPrice').value = nums[0];
+        if (nums[1]) document.getElementById('slPrice').value = nums[1];
+        if (nums[2]) document.getElementById('tpPrice').value = nums[2];
+        syncFromPrices();
+        showToast('Angka sinyal berhasil diekstrak!');
+      } else {
+        showToast('Tidak ditemukan format harga emas di teks.');
+      }
+    }
+
+    function copyTradePlan() {
+      const lot = document.getElementById('resLot').textContent;
+      const entry = document.getElementById('entryPrice').value;
+      const sl = document.getElementById('slPrice').value;
+      const tp = document.getElementById('tpPrice').value;
+      const risk = document.getElementById('resRiskAmt').textContent;
+      const smc = document.getElementById('smcScoreText').textContent;
+
+      const msg = `📊 PLAN XAU/USD (${direction})
+Entry: ${entry}
+SL: ${sl}
+TP: ${tp}
+Lot: ${lot} (${accountType})
+Risiko: ${risk}
+Konfluensi SMC: ${smc}`;
+      navigator.clipboard?.writeText(msg);
+      showToast('Rencana trade disalin!');
+    }
+
+    function sendToAI() {
+      const lot = document.getElementById('resLot').textContent;
+      const entry = document.getElementById('entryPrice').value;
+      const sl = document.getElementById('slPrice').value;
+      const tp = document.getElementById('tpPrice').value;
+      const smc = document.getElementById('smcScoreText').textContent;
+
+      document.getElementById('aiNotes').value =
+        `Rencana ${direction} XAU/USD di ${entry}, SL ${sl}, TP ${tp} (Lot ${lot} ${accountType}). Skor Checklist SMC: ${smc}. Tolong validasi struktur dan area likuiditas pada screenshot chart saya.`;
+      switchTab('ai');
+      showToast('Parameter dikirim ke Vision AI');
+    }
+
+    function sendToJournal() {
+      document.getElementById('jDir').value = `${direction} (${accountType})`;
+      document.getElementById('jLot').value = document.getElementById('resLot').textContent;
+      document.getElementById('jNote').value = `SMC ${document.getElementById('smcScoreText').textContent} | Entry ${document.getElementById('entryPrice').value}`;
+      switchTab('journal');
+      showToast('Data siap dicatat di Jurnal');
+    }
+
+    // SMC Checklist
+    function renderChecklist() {
+      const saved = JSON.parse(localStorage.getItem('xau_smc_checks') || '{}');
+      const container = document.getElementById('checklistContainer');
+      container.innerHTML = '';
+      let count = 0;
+
+      smcCriteria.forEach(item => {
+        const isChecked = !!saved[item.id];
+        if (isChecked) count++;
+        const div = document.createElement('div');
+        div.className = 'check-item' + (isChecked ? ' checked' : '');
+        div.onclick = () => toggleCheck(item.id);
+        div.innerHTML = `
+          <div class="check-box">${isChecked ? '✓' : ''}</div>
+          <div class="check-info">
+            <strong>${item.title}</strong>
+            <span>${item.desc}</span>
+          </div>
+        `;
+        container.appendChild(div);
+      });
+
+      const pct = Math.round((count / smcCriteria.length) * 100);
+      document.getElementById('smcScoreText').textContent = pct + '%';
+      document.getElementById('headerSetupBadge').textContent = `SMC Score: ${pct}%`;
+      const bar = document.getElementById('smcScoreBar');
+      bar.style.width = pct + '%';
+      bar.style.background = pct >= 67 ? 'var(--green)' : (pct >= 50 ? 'var(--gold)' : 'var(--red)');
+
+      const verdict = document.getElementById('smcVerdict');
+      if (pct >= 80) {
+        verdict.innerHTML = '<strong style="color:var(--green);">SETUP A+ VALID:</strong> Konfluensi sangat kuat, siap eksekusi sesuai manajemen risiko.';
+      } else if (pct >= 67) {
+        verdict.innerHTML = '<strong style="color:var(--gold);">SETUP LAYAK:</strong> Syarat minimal terpenuhi, pastikan SL terpasang.';
+      } else {
+        verdict.innerHTML = '<strong style="color:var(--red);">TAHAN ENTRY:</strong> Konfluensi belum cukup kuat, tunggu konfirmasi tambahan.';
+      }
+    }
+
+    function toggleCheck(id) {
+      const saved = JSON.parse(localStorage.getItem('xau_smc_checks') || '{}');
+      saved[id] = !saved[id];
+      localStorage.setItem('xau_smc_checks', JSON.stringify(saved));
+      renderChecklist();
+    }
+
+    function resetChecklist() {
+      localStorage.removeItem('xau_smc_checks');
+      renderChecklist();
+      showToast('Checklist direset');
+    }
+
+    // Image Compression & Dual Upload for Vision AI
+    function handleImageUpload(slot, input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const maxW = 1024;
+          let w = img.width;
+          let h = img.height;
+          if (w > maxW) {
+            h = Math.round(h * (maxW / w));
+            w = maxW;
+          }
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+
+          if (slot === 1) imgData1 = dataUrl;
+          else imgData2 = dataUrl;
+
+          document.getElementById('dropZone' + slot).classList.add('has-img');
+          document.getElementById('preview' + slot).innerHTML = `<img src="${dataUrl}" alt="Chart ${slot}" />`;
+          document.getElementById('remBtn' + slot).style.display = 'block';
+          showToast(`Screenshot ${slot} siap dianalisa`);
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removeImage(slot) {
+      if (slot === 1) {
+        imgData1 = null;
+        document.getElementById('imgInput1').value = '';
+        document.getElementById('preview1').innerHTML = `<div style="font-size:24px;margin:4px 0;">📊</div><div style="font-size:12px;font-weight:700;">Upload Chart Utama</div><div style="font-size:11px;color:var(--muted);">Struktur & Liquidity</div>`;
+      } else {
+        imgData2 = null;
+        document.getElementById('imgInput2').value = '';
+        document.getElementById('preview2').innerHTML = `<div style="font-size:24px;margin:4px 0;">🎯</div><div style="font-size:12px;font-weight:700;">Upload Chart Entry</div><div style="font-size:11px;color:var(--muted);">Opsional (MSS/FVG)</div>`;
+      }
+      document.getElementById('dropZone' + slot).classList.remove('has-img');
+      document.getElementById('remBtn' + slot).style.display = 'none';
+    }
+
+    function saveApiKey() {
+      localStorage.setItem('xau_groq_key', document.getElementById('groqApiKey').value.trim());
+      showToast('Groq API Key disimpan');
+    }
+
+    async function runVisionAI() {
+      const apiKey = document.getElementById('groqApiKey').value.trim();
+      const notes = document.getElementById('aiNotes').value.trim();
+      const outBox = document.getElementById('aiResultBox');
+      const btn = document.getElementById('btnRunAI');
+
+      if (!imgData1 && !imgData2 && !notes) {
+        showToast('Upload minimal 1 screenshot chart MT4/MT5 dulu!');
+        return;
+      }
+
+      outBox.style.display = 'block';
+      outBox.textContent = '⏳ Membaca struktur harga, liquidity, dan zona FVG/OB dari screenshot...';
+      btn.disabled = true;
+
+      if (!apiKey) {
+        setTimeout(() => {
+          outBox.textContent =
+            '⚠️ MODE OFFLINE (API Key Groq belum diisi):
+
+' +
+            '1. Pastikan harga telah menyapu likuiditas (High/Low sesi sebelumnya) sebelum mencari konfirmasi MSS.
+' +
+            '2. Masukkan Groq API Key di kolom atas agar AI dapat membaca langsung angka harga dan pola candlestick dari screenshot MT4/MT5 Anda.';
+          btn.disabled = false;
+        }, 600);
+        return;
+      }
+
+      const promptText =
+        'Kamu adalah analis trading XAU/USD (emas) spesialis Smart Money Concepts (SMC) & ICT. ' +
+        'Analisa screenshot chart MT4/MT5 yang dilampirkan (Gambar 1 = Timeframe Utama/HTF, Gambar 2 jika ada = Timeframe Entry/LTF). ' +
+        'Berikan output terstruktur dalam Bahasa Indonesia yang ringkas dan tajam:
+' +
+        '1. Harga Terbaca & Bias Struktur Pasar (Bullish / Bearish / Sideways)
+' +
+        '2. Identifikasi Liquidity Sweep, MSS, serta zona FVG / Order Block terdekat
+' +
+        '3. Skenario Entry Ideal (Area Entry, Stop Loss aman, dan Target TP1/TP2 sesuai angka di chart)
+' +
+        '4. Peringatan Risiko / Invalidasi Setup.
+
+' +
+        (notes ? `Catatan Trader: ${notes}` : '');
+
+      const userContent = [{ type: 'text', text: promptText }];
+      if (imgData1) userContent.push({ type: 'image_url', image_url: { url: imgData1 } });
+      if (imgData2) userContent.push({ type: 'image_url', image_url: { url: imgData2 } });
+
+      try {
+        const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+          method: 'POST',
+          headers: {
+            'Authorization': 'Bearer ' + apiKey,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            model: 'meta-llama/llama-4-scout-17b-16e-instruct',
+            messages: [{ role: 'user', content: userContent }],
+            temperature: 0.3,
+            max_tokens: 900
+          })
+        });
+
+        const data = await res.json();
+        if (data.error) {
+          outBox.textContent = '❌ Error Groq API: ' + (data.error.message || 'Gagal memproses gambar.');
+        } else {
+          outBox.textContent = data.choices[0].message.content;
+        }
+      } catch (err) {
+        outBox.textContent = '❌ Gagal terhubung ke server AI. Periksa koneksi internet Anda.';
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    // Journal & Daily Drawdown Guard
+    function getTodayStr() {
+      const now = new Date();
+      const utc = now.getTime() + (now.getTimezoneOffset() * 60000);
+      const wib = new Date(utc + (3600000 * 7));
+      return wib.toISOString().slice(0, 10);
+    }
+
+    function saveGuardSettings() {
+      const cfg = {
+        maxSL: parseInt(document.getElementById('maxDailySL').value) || 2,
+        maxLossUsd: parseFloat(document.getElementById('maxDailyLossUsd').value) || 30
+      };
+      localStorage.setItem('xau_guard_cfg', JSON.stringify(cfg));
+      renderJournal();
+      showToast('Batas pengaman harian disimpan');
+    }
+
+    function addTrade() {
+      const dir = document.getElementById('jDir').value;
+      const lot = parseFloat(document.getElementById('jLot').value) || 0.01;
+      const pnl = parseFloat(document.getElementById('jPnl').value);
+      const note = document.getElementById('jNote').value.trim() || '-';
+
+      if (isNaN(pnl)) {
+        showToast('Isi nominal Profit/Loss terlebih dahulu');
+        return;
+      }
+
+      const trades = JSON.parse(localStorage.getItem('xau_trades') || '[]');
+      trades.unshift({
+        id: Date.now(),
+        date: getTodayStr(),
+        dir,
+        lot,
+        pnl,
+        note
+      });
+      localStorage.setItem('xau_trades', JSON.stringify(trades));
+      document.getElementById('jPnl').value = '';
+      renderJournal();
+      showToast('Transaksi berhasil disimpan');
+    }
+
+    function deleteTrade(id) {
+      let trades = JSON.parse(localStorage.getItem('xau_trades') || '[]');
+      trades = trades.filter(t => t.id !== id);
+      localStorage.setItem('xau_trades', JSON.stringify(trades));
+      renderJournal();
+      showToast('Item dihapus');
+    }
+
+    function renderJournal() {
+      const trades = JSON.parse(localStorage.getItem('xau_trades') || '[]');
+      const cfg = JSON.parse(localStorage.getItem('xau_guard_cfg') || '{"maxSL":2,"maxLossUsd":30}');
+      document.getElementById('maxDailySL').value = cfg.maxSL;
+      document.getElementById('maxDailyLossUsd').value = cfg.maxLossUsd;
+
+      const today = getTodayStr();
+      let wins = 0;
+      let netUsd = 0;
+      let todaySLCount = 0;
+      let todayLossUsd = 0;
+
+      const listEl = document.getElementById('journalList');
+      listEl.innerHTML = '';
+
+      if (trades.length === 0) {
+        listEl.innerHTML = '<div style="text-align:center;color:var(--muted);font-size:13px;padding:16px;">Belum ada catatan transaksi.</div>';
+      }
+
+      trades.forEach(t => {
+        const isUSC = t.dir.includes('USC');
+        const usdVal = isUSC ? (t.pnl / 100) : t.pnl;
+        netUsd += usdVal;
+        if (t.pnl > 0) wins++;
+
+        if (t.date === today && t.pnl < 0) {
+          todaySLCount++;
+          todayLossUsd += Math.abs(usdVal);
+        }
+
+        const isBuy = t.dir.startsWith('BUY');
+        const pnlColor = t.pnl >= 0 ? 'var(--green)' : 'var(--red)';
+        const unit = isUSC ? ' USC' : ' USD';
+
+        const row = document.createElement('div');
+        row.className = 'trade-item';
+        row.innerHTML = `
+          <div>
+            <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;">
+              <span class="badge-dir ${isBuy ? 'badge-buy' : 'badge-sell'}">${t.dir}</span>
+              <span style="font-size:12px;color:var(--muted);">${t.lot} lot • ${t.date}</span>
+            </div>
+            <div style="font-size:12px;color:var(--muted);">${t.note}</div>
+          </div>
+          <div style="text-align:right;display:flex;align-items:center;gap:8px;">
+            <strong style="color:${pnlColor};font-size:14px;">${t.pnl >= 0 ? '+' : ''}${t.pnl}${unit}</strong>
+            <button class="del-btn" onclick="deleteTrade(${t.id})">✕</button>
+          </div>
+        `;
+        listEl.appendChild(row);
+      });
+
+      const wr = trades.length ? Math.round((wins / trades.length) * 100) : 0;
+      document.getElementById('winRateBadge').textContent = `WR: ${wr}%`;
+      document.getElementById('statTotal').textContent = trades.length;
+      const netEl = document.getElementById('statNet');
+      netEl.textContent = (netUsd >= 0 ? '+$' : '-$') + Math.abs(netUsd).toFixed(2);
+      netEl.style.color = netUsd >= 0 ? 'var(--green)' : 'var(--red)';
+      document.getElementById('statTodayLoss').textContent = `${todaySLCount}x`;
+
+      // Update Daily Drawdown Guard Banner
+      const banner = document.getElementById('guardBanner');
+      const gTitle = document.getElementById('guardTitle');
+      const gDesc = document.getElementById('guardDesc');
+
+      if (todaySLCount >= cfg.maxSL || todayLossUsd >= cfg.maxLossUsd) {
+        banner.className = 'guard-banner active';
+        gTitle.innerHTML = '🛑 STOP TRADING HARI INI (Batas Tercapai)';
+        gTitle.style.color = 'var(--red)';
+        gDesc.textContent = `Loss hari ini: ${todaySLCount}x SL (-$${todayLossUsd.toFixed(2)}). Istirahat & evaluasi besok.`;
+      } else {
+        banner.className = 'guard-banner safe';
+        gTitle.textContent = '🛡️ Guard Harian: Aman';
+        gTitle.style.color = 'var(--green)';
+        gDesc.textContent = `Loss hari ini: ${todaySLCount}/${cfg.maxSL}x SL (-$${todayLossUsd.toFixed(2)} / batas $${cfg.maxLossUsd})`;
+      }
+    }
+
+    function exportJSON() {
+      const data = {
+        trades: JSON.parse(localStorage.getItem('xau_trades') || '[]'),
+        guard: JSON.parse(localStorage.getItem('xau_guard_cfg') || '{"maxSL":2,"maxLossUsd":30}')
+      };
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `jurnal-xauusd-${getTodayStr()}.json`;
+      a.click();
+      showToast('File backup JSON diunduh');
+    }
+
+    function importJSON(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (Array.isArray(parsed.trades)) {
+            localStorage.setItem('xau_trades', JSON.stringify(parsed.trades));
+            if (parsed.guard) localStorage.setItem('xau_guard_cfg', JSON.stringify(parsed.guard));
+            renderJournal();
+            showToast('Backup jurnal berhasil dipulihkan!');
+          }
+        } catch (err) {
+          showToast('Format file backup tidak valid');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // Init
+    window.addEventListener('DOMContentLoaded', () => {
+      const savedKey = localStorage.getItem('xau_groq_key');
+      if (savedKey) document.getElementById('groqApiKey').value = savedKey;
+      calcLot();
+      renderChecklist();
+      renderJournal();
+
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+    });
+  </script>
+</body>
+</html>

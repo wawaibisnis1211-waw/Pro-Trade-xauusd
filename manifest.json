@@ -1,0 +1,26 @@
+{
+  "name": "XAU/USD Pro Trader Assistant",
+  "short_name": "XAU Pro",
+  "description": "Kalkulator Lot USD/USC, Checklist SMC/ICT, Vision AI Screenshot MT4/MT5, dan Jurnal Trading XAU/USD",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "categories": ["finance", "productivity"],
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
