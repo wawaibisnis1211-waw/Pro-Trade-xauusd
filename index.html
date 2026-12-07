@@ -751,6 +751,11 @@
           <input type="password" id="groqApiKey" placeholder="gsk_xxxxxxxxxxxxxxxxxxxx" onchange="saveApiKey()" />
         </div>
 
+        <div class="field">
+          <label>Override Model Vision (Opsional — kosongkan untuk deteksi otomatis)</label>
+          <input type="text" id="customVisionModel" placeholder="Contoh: nama-model-vision-groq" onchange="saveCustomModel()" />
+        </div>
+
         <div class="grid-2" style="margin-bottom: 12px;">
           <div>
             <input type="file" id="imgInput1" accept="image/*" style="display:none" onchange="handleImageUpload(1, this)" />
@@ -1245,16 +1250,35 @@
 
     var DEPRECATED_MODELS = ['llama-3.2-11b-vision-preview', 'llama-3.2-90b-vision-preview'];
     var activeVisionModel = localStorage.getItem('xau_groq_vision_model') || '';
-    if (DEPRECATED_MODELS.indexOf(activeVisionModel) !== -1) {
-      activeVisionModel = '';
-      localStorage.removeItem('xau_groq_vision_model');
+    var lastListedModels = [];
+
+    function saveCustomModel() {
+      var val = document.getElementById('customVisionModel').value.trim();
+      localStorage.setItem('xau_custom_vision_model', val);
+      if (val) {
+        activeVisionModel = val;
+        localStorage.setItem('xau_groq_vision_model', val);
+        showToast('Model override disimpan: ' + val);
+      } else {
+        localStorage.removeItem('xau_groq_vision_model');
+        activeVisionModel = '';
+        showToast('Mode deteksi model otomatis aktif');
+      }
     }
 
     async function getCandidateVisionModels(apiKey) {
       var candidates = [];
-      if (activeVisionModel && DEPRECATED_MODELS.indexOf(activeVisionModel) === -1) {
+      var customVal = (document.getElementById('customVisionModel').value || '').trim();
+      var deprecated = ['llama-3.2-11b-vision-preview', 'llama-3.2-90b-vision-preview'];
+      lastListedModels = [];
+
+      if (customVal) {
+        candidates.push(customVal);
+      }
+      if (activeVisionModel && deprecated.indexOf(activeVisionModel) === -1 && candidates.indexOf(activeVisionModel) === -1) {
         candidates.push(activeVisionModel);
       }
+
       try {
         var mRes = await fetch('https://api.groq.com/openai/v1/models', {
           headers: { 'Authorization': 'Bearer ' + apiKey }
@@ -1262,10 +1286,11 @@
         var mData = await mRes.json();
         if (mData && Array.isArray(mData.data)) {
           var ids = mData.data.map(function(m) { return String(m.id); });
+          lastListedModels = ids;
           var visionIds = ids.filter(function(id) {
-            if (DEPRECATED_MODELS.indexOf(id) !== -1) return false;
+            if (deprecated.indexOf(id) !== -1) return false;
             var low = id.toLowerCase();
-            return low.indexOf('scout') !== -1 || low.indexOf('maverick') !== -1 || low.indexOf('vision') !== -1 || low.indexOf('vl') !== -1 || low.indexOf('omni') !== -1 || low.indexOf('gemma') !== -1;
+            return low.indexOf('scout') !== -1 || low.indexOf('maverick') !== -1 || low.indexOf('vision') !== -1 || low.indexOf('vl') !== -1 || low.indexOf('omni') !== -1 || low.indexOf('pixtral') !== -1 || low.indexOf('qwen') !== -1;
           });
           visionIds.forEach(function(id) {
             if (candidates.indexOf(id) === -1) candidates.push(id);
@@ -1273,13 +1298,15 @@
         }
       } catch (e) {}
 
-      var fallbacks = [
-        'meta-llama/llama-4-scout-17b-16e-instruct',
-        'meta-llama/llama-4-maverick-17b-128e-instruct'
-      ];
-      fallbacks.forEach(function(fb) {
-        if (candidates.indexOf(fb) === -1) candidates.push(fb);
-      });
+      if (!customVal) {
+        var fallbacks = [
+          'meta-llama/llama-4-scout-17b-16e-instruct',
+          'meta-llama/llama-4-maverick-17b-128e-instruct'
+        ];
+        fallbacks.forEach(function(fb) {
+          if (candidates.indexOf(fb) === -1) candidates.push(fb);
+        });
+      }
       return candidates;
     }
 
@@ -1361,7 +1388,11 @@
         }
 
         if (!data || data.error) {
-          outBox.textContent = 'Tidak ada model Vision Groq yang berhasil untuk akun ini:\n\n' + triedSummary.join('\n\n');
+          var extraInfo = '';
+          if (lastListedModels.length > 0) {
+            extraInfo = '\n\nModel aktif pada API Key ini:\n• ' + lastListedModels.join('\n• ');
+          }
+          outBox.textContent = 'Tidak ada model Vision Groq yang berhasil untuk akun ini:\n\n' + triedSummary.join('\n\n') + extraInfo;
         } else {
           var rawText = data.choices[0].message.content || '';
           var jsonMatch = rawText.match(/<SMC_JSON>([\s\S]*?)<\/SMC_JSON>/i);
@@ -1573,6 +1604,8 @@
     function initApp() {
       var savedKey = localStorage.getItem('xau_groq_key');
       if (savedKey) document.getElementById('groqApiKey').value = savedKey;
+      var savedCustomModel = localStorage.getItem('xau_custom_vision_model');
+      if (savedCustomModel) document.getElementById('customVisionModel').value = savedCustomModel;
       updateClock();
       setInterval(updateClock, 1000);
       calcLot();
