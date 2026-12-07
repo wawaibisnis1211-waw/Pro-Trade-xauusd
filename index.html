@@ -1301,19 +1301,36 @@
       showToast('Groq API Key disimpan');
     }
 
-    function applyDetectedPrices() {
+    function applyDetectedPrices(stayOnCurrentTab) {
       if (!lastAiTradePlan) return;
       if (lastAiTradePlan.direction === 'BUY' || lastAiTradePlan.direction === 'SELL') {
         direction = lastAiTradePlan.direction;
         document.getElementById('btnDirBuy').classList.toggle('active', direction === 'BUY');
         document.getElementById('btnDirSell').classList.toggle('active', direction === 'SELL');
       }
-      if (lastAiTradePlan.entry) document.getElementById('entryPrice').value = Number(lastAiTradePlan.entry).toFixed(2);
-      if (lastAiTradePlan.sl) document.getElementById('slPrice').value = Number(lastAiTradePlan.sl).toFixed(2);
-      if (lastAiTradePlan.tp) document.getElementById('tpPrice').value = Number(lastAiTradePlan.tp).toFixed(2);
-      syncFromPrices();
-      switchTab('calc');
-      showToast('Harga & arah dari AI diterapkan!');
+      var entryVal = parseFloat(lastAiTradePlan.entry);
+      var slVal = parseFloat(lastAiTradePlan.sl);
+      var tpVal = parseFloat(lastAiTradePlan.tp);
+
+      if (!isNaN(entryVal) && entryVal > 0) document.getElementById('entryPrice').value = entryVal.toFixed(2);
+      if (!isNaN(slVal) && slVal > 0) document.getElementById('slPrice').value = slVal.toFixed(2);
+      if (!isNaN(tpVal) && tpVal > 0) {
+        document.getElementById('tpPrice').value = tpVal.toFixed(2);
+        syncFromPrices();
+      } else if (!isNaN(entryVal) && !isNaN(slVal)) {
+        syncFromPrices();
+        var diff = Math.abs(entryVal - slVal);
+        var autoTp = direction === 'BUY' ? (entryVal + diff * 2) : (entryVal - diff * 2);
+        document.getElementById('tpPrice').value = autoTp.toFixed(2);
+        calcLot();
+      } else {
+        calcLot();
+      }
+
+      if (!stayOnCurrentTab) {
+        switchTab('calc');
+      }
+      showToast('Entry, SL & TP otomatis masuk ke Kalkulator!');
     }
 
     var DEPRECATED_MODELS = ['llama-3.2-11b-vision-preview', 'llama-3.2-90b-vision-preview'];
@@ -1532,14 +1549,28 @@
                   : 'Belum ada konfluensi kuat terdeteksi pada chart.';
               syncCard.style.display = 'block';
 
-              if (parsed.entry && parsed.sl) {
+              var resolvedEntry = parsed.entry;
+              var resolvedSl = parsed.sl;
+              var resolvedTp = parsed.tp;
+
+              if (!resolvedEntry || !resolvedSl) {
+                var numMatches = cleanText.match(/\b[1-5]\d{3}(?:\.\d{1,2})?\b/g);
+                if (numMatches && numMatches.length >= 2) {
+                  if (!resolvedEntry) resolvedEntry = parseFloat(numMatches[0]);
+                  if (!resolvedSl) resolvedSl = parseFloat(numMatches[1]);
+                  if (!resolvedTp && numMatches[2]) resolvedTp = parseFloat(numMatches[2]);
+                }
+              }
+
+              if (resolvedEntry && resolvedSl) {
                 lastAiTradePlan = {
                   direction: sigMode === 'buy' ? 'BUY' : (sigMode === 'sell' ? 'SELL' : parsed.direction),
-                  entry: parsed.entry,
-                  sl: parsed.sl,
-                  tp: parsed.tp
+                  entry: parseFloat(resolvedEntry),
+                  sl: parseFloat(resolvedSl),
+                  tp: resolvedTp ? parseFloat(resolvedTp) : null
                 };
                 document.getElementById('btnApplyPrices').style.display = 'flex';
+                applyDetectedPrices(true);
               } else {
                 lastAiTradePlan = null;
                 document.getElementById('btnApplyPrices').style.display = 'none';
