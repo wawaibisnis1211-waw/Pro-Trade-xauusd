@@ -45,12 +45,11 @@
       min-height: 100vh;
     }
 
-    /* Header */
     .header {
       position: sticky;
       top: 0;
       z-index: 40;
-      background: rgba(11, 17, 32, 0.94);
+      background: rgba(11, 17, 32, 0.96);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
       padding: 12px 16px;
@@ -111,7 +110,6 @@
       color: var(--muted);
     }
 
-    /* Drawdown Guard Banner */
     .guard-banner {
       margin: 12px 16px 0;
       padding: 12px 14px;
@@ -145,7 +143,6 @@
       margin-bottom: 2px;
     }
 
-    /* Container & Cards */
     .container {
       padding: 14px 16px;
       max-width: 600px;
@@ -178,7 +175,6 @@
       color: #fff;
     }
 
-    /* Form Controls - Large Touch Targets */
     .grid-2 {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -220,7 +216,6 @@
       border-color: var(--gold);
     }
 
-    /* Segmented Toggle */
     .seg-group {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -257,7 +252,6 @@
       color: #fff;
     }
 
-    /* Preset Pills */
     .pill-row {
       display: flex;
       gap: 8px;
@@ -282,7 +276,6 @@
       color: var(--gold);
     }
 
-    /* Result Highlight Box */
     .result-hero {
       background: linear-gradient(135deg, #1e293b, #0f172a);
       border: 1px solid var(--gold);
@@ -326,7 +319,6 @@
       font-size: 14px;
     }
 
-    /* Buttons */
     .btn {
       width: 100%;
       padding: 14px;
@@ -351,11 +343,6 @@
       color: #0f172a;
     }
 
-    .btn-blue {
-      background: var(--blue);
-      color: #fff;
-    }
-
     .btn-green {
       background: var(--green);
       color: #fff;
@@ -373,7 +360,6 @@
       border-radius: 10px;
     }
 
-    /* Checklist Items */
     .check-item {
       display: flex;
       align-items: center;
@@ -384,7 +370,6 @@
       border-radius: 14px;
       margin-bottom: 10px;
       cursor: pointer;
-      position: relative;
     }
 
     .check-item.checked {
@@ -452,7 +437,6 @@
       transition: width 0.3s, background 0.3s;
     }
 
-    /* Screenshot Upload Zones */
     .upload-zone {
       border: 2px dashed var(--border);
       border-radius: 14px;
@@ -460,7 +444,6 @@
       text-align: center;
       background: var(--bg);
       cursor: pointer;
-      position: relative;
       overflow: hidden;
     }
 
@@ -502,7 +485,6 @@
       width: 100%;
     }
 
-    /* AI Output Box */
     .ai-output {
       background: var(--bg);
       border: 1px solid var(--border);
@@ -533,7 +515,6 @@
       align-items: center;
     }
 
-    /* Journal List */
     .trade-item {
       background: var(--bg);
       border: 1px solid var(--border);
@@ -567,13 +548,12 @@
       cursor: pointer;
     }
 
-    /* Bottom Navigation */
     .bottom-nav {
       position: fixed;
       bottom: 0;
       left: 0;
       right: 0;
-      background: rgba(19, 28, 49, 0.97);
+      background: rgba(19, 28, 49, 0.98);
       backdrop-filter: blur(12px);
       border-top: 1px solid var(--border);
       display: grid;
@@ -606,7 +586,6 @@
       font-size: 18px;
     }
 
-    /* Toast */
     .toast {
       position: fixed;
       top: 72px;
@@ -630,7 +609,6 @@
 
   <div id="toast" class="toast"></div>
 
-  <!-- Header -->
   <header class="header">
     <div class="header-top">
       <div class="brand">
@@ -641,19 +619,18 @@
         </div>
       </div>
       <div class="clock-box">
-        <div class="clock-time" id="wibClock">--:--:-- WIB</div>
+        <div class="clock-time" id="wibClock">00:00:00 WIB</div>
         <div class="session-pill" id="sessionBadge">Memuat Sesi...</div>
       </div>
     </div>
   </header>
 
-  <!-- Daily Drawdown Guard Banner -->
   <div id="guardBanner" class="guard-banner safe">
     <div class="guard-text">
       <div class="guard-title" id="guardTitle">Guard Harian: Aman</div>
       <div id="guardDesc" style="color: var(--muted);">Loss hari ini: 0x SL ($0.00)</div>
     </div>
-    <button class="btn-outline btn-sm" style="width:auto;" onclick="switchTab('journal')">Atur</button>
+    <button type="button" class="btn-outline btn-sm" style="width:auto;" onclick="switchTab('journal')">Atur</button>
   </div>
 
   <main class="container">
@@ -682,7 +659,7 @@
       <div class="card">
         <div class="card-title">
           <span>Parameter Modal & Risiko</span>
-          <button class="btn-outline btn-sm" style="width:auto;" onclick="pasteSignal()">Tempel Sinyal</button>
+          <button type="button" class="btn-outline btn-sm" style="width:auto;" onclick="pasteSignal()">Tempel Sinyal</button>
         </div>
 
         <div class="seg-group">
@@ -778,7 +755,6 @@
         </div>
 
         <div class="grid-2" style="margin-bottom: 12px;">
-          <!-- Screenshot 1: HTF -->
           <div>
             <input type="file" id="imgInput1" accept="image/*" style="display:none" onchange="handleImageUpload(1, this)" />
             <div class="upload-zone" id="dropZone1" onclick="document.getElementById('imgInput1').click()">
@@ -792,7 +768,6 @@
             <button type="button" id="remBtn1" class="remove-img-btn" style="display:none;" onclick="removeImage(1)">Hapus Gambar 1</button>
           </div>
 
-          <!-- Screenshot 2: LTF -->
           <div>
             <input type="file" id="imgInput2" accept="image/*" style="display:none" onchange="handleImageUpload(2, this)" />
             <div class="upload-zone" id="dropZone2" onclick="document.getElementById('imgInput2').click()">
@@ -816,7 +791,6 @@
           Analisa & Isi Checklist Otomatis
         </button>
 
-        <!-- Auto-Sync Summary Card -->
         <div id="aiSyncCard" class="ai-sync-card">
           <div class="ai-sync-title">
             <span>✅ Checklist SMC Diisi Otomatis</span>
@@ -915,36 +889,34 @@
 
   </main>
 
-  <!-- Bottom Navigation -->
   <nav class="bottom-nav">
-    <button class="nav-btn active" id="nav-calc" onclick="switchTab('calc')">
+    <button type="button" class="nav-btn active" id="nav-calc" onclick="switchTab('calc')">
       <span class="nav-icon">🧮</span>
       <span>Kalkulator</span>
     </button>
-    <button class="nav-btn" id="nav-smc" onclick="switchTab('smc')">
+    <button type="button" class="nav-btn" id="nav-smc" onclick="switchTab('smc')">
       <span class="nav-icon">☑️</span>
       <span>SMC Setup</span>
     </button>
-    <button class="nav-btn" id="nav-ai" onclick="switchTab('ai')">
+    <button type="button" class="nav-btn" id="nav-ai" onclick="switchTab('ai')">
       <span class="nav-icon">📸</span>
       <span>Vision AI</span>
     </button>
-    <button class="nav-btn" id="nav-journal" onclick="switchTab('journal')">
+    <button type="button" class="nav-btn" id="nav-journal" onclick="switchTab('journal')">
       <span class="nav-icon">📒</span>
       <span>Jurnal</span>
     </button>
   </nav>
 
   <script>
-    // State
-    let accountType = 'USD';
-    let direction = 'BUY';
-    let imgData1 = null;
-    let imgData2 = null;
-    let lastAiTradePlan = null;
-    let isPrimeSessionActive = false;
+    var accountType = 'USD';
+    var direction = 'BUY';
+    var imgData1 = null;
+    var imgData2 = null;
+    var lastAiTradePlan = null;
+    var isPrimeSessionActive = false;
 
-    const smcCriteria = [
+    var smcCriteria = [
       { id: 'c1', title: 'HTF Bias Searah (H4 / H1)', desc: 'Struktur pasar utama mendukung arah entry' },
       { id: 'c2', title: 'Liquidity Sweep Terjadi', desc: 'High/Low sesi sebelumnya atau Equal High/Low tersapu' },
       { id: 'c3', title: 'Market Structure Shift (MSS)', desc: 'Perubahan struktur jelas dengan displacement candle' },
@@ -954,74 +926,77 @@
     ];
 
     function showToast(msg) {
-      const t = document.getElementById('toast');
+      var t = document.getElementById('toast');
+      if (!t) return;
       t.textContent = msg;
       t.style.display = 'block';
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2600);
+      window._toastTimer = setTimeout(function() { t.style.display = 'none'; }, 2600);
     }
 
     function switchTab(tab) {
-      document.querySelectorAll('.tab-pane').forEach(el => el.classList.remove('active'));
-      document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
-      document.getElementById('tab-' + tab).classList.add('active');
-      document.getElementById('nav-' + tab).classList.add('active');
+      document.querySelectorAll('.tab-pane').forEach(function(el) { el.classList.remove('active'); });
+      document.querySelectorAll('.nav-btn').forEach(function(el) { el.classList.remove('active'); });
+      var pane = document.getElementById('tab-' + tab);
+      var nav = document.getElementById('nav-' + tab);
+      if (pane) pane.classList.add('active');
+      if (nav) nav.classList.add('active');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // WIB Clock & Market Session Detector
     function updateClock() {
-      const now = new Date();
-      const utc = now.getTime() + (now.getTimezoneOffset() * 60000);
-      const wib = new Date(utc + (3600000 * 7));
-      const hh = String(wib.getHours()).padStart(2, '0');
-      const mm = String(wib.getMinutes()).padStart(2, '0');
-      const ss = String(wib.getSeconds()).padStart(2, '0');
-      document.getElementById('wibClock').textContent = `${hh}:${mm}:${ss} WIB`;
+      var now = new Date();
+      var utc = now.getTime() + (now.getTimezoneOffset() * 60000);
+      var wib = new Date(utc + (3600000 * 7));
+      var hh = String(wib.getHours()).padStart(2, '0');
+      var mm = String(wib.getMinutes()).padStart(2, '0');
+      var ss = String(wib.getSeconds()).padStart(2, '0');
 
-      const h = wib.getHours();
-      const day = wib.getDay();
-      const badge = document.getElementById('sessionBadge');
+      var clockEl = document.getElementById('wibClock');
+      if (clockEl) clockEl.textContent = hh + ':' + mm + ':' + ss + ' WIB';
+
+      var h = wib.getHours();
+      var day = wib.getDay();
+      var badge = document.getElementById('sessionBadge');
+      if (!badge) return;
 
       if (day === 0 || (day === 6 && h >= 4) || (day === 1 && h < 5)) {
         badge.textContent = 'Market Tutup (Weekend)';
         badge.className = 'session-pill off';
         isPrimeSessionActive = false;
       } else if (h >= 19 && h < 23) {
-        badge.textContent = '🔥 Overlap LDN - NY (Prime)';
+        badge.textContent = 'Overlap LDN - NY (Prime)';
         badge.className = 'session-pill';
         isPrimeSessionActive = true;
       } else if (h >= 14 && h < 19) {
-        badge.textContent = '⚡ Sesi London Aktif';
+        badge.textContent = 'Sesi London Aktif';
         badge.className = 'session-pill';
         isPrimeSessionActive = true;
       } else if (h >= 23 || h < 3) {
-        badge.textContent = '🇺🇸 Sesi New York';
+        badge.textContent = 'Sesi New York';
         badge.className = 'session-pill';
         isPrimeSessionActive = true;
       } else if (h >= 6 && h < 14) {
-        badge.textContent = '🌏 Sesi Asia (Range)';
+        badge.textContent = 'Sesi Asia (Range)';
         badge.className = 'session-pill off';
         isPrimeSessionActive = false;
       } else {
-        badge.textContent = '⏸ Rollover / Spread Lebar';
+        badge.textContent = 'Rollover / Spread Lebar';
         badge.className = 'session-pill off';
         isPrimeSessionActive = false;
       }
     }
-    setInterval(updateClock, 1000);
-    updateClock();
 
-    // Calculator Logic
     function setAccountType(type) {
       accountType = type;
       document.getElementById('btnAccUSD').classList.toggle('active', type === 'USD');
       document.getElementById('btnAccUSC').classList.toggle('active', type === 'USC');
       document.getElementById('lblBalance').textContent = type === 'USD' ? 'Modal Saldo (USD)' : 'Modal Saldo (USC / Sen)';
-      if (type === 'USC' && parseFloat(document.getElementById('balance').value) === 500) {
-        document.getElementById('balance').value = 5000;
-      } else if (type === 'USD' && parseFloat(document.getElementById('balance').value) === 5000) {
-        document.getElementById('balance').value = 500;
+      var balEl = document.getElementById('balance');
+      if (type === 'USC' && parseFloat(balEl.value) === 500) {
+        balEl.value = 5000;
+      } else if (type === 'USD' && parseFloat(balEl.value) === 5000) {
+        balEl.value = 500;
       }
       calcLot();
     }
@@ -1035,29 +1010,29 @@
 
     function setRiskPreset(pct) {
       document.getElementById('riskPct').value = pct;
-      document.querySelectorAll('.pill-btn').forEach(b => {
-        b.classList.toggle('selected', b.textContent.startsWith(pct + '%'));
+      document.querySelectorAll('.pill-btn').forEach(function(b) {
+        b.classList.toggle('selected', b.textContent.indexOf(pct + '%') === 0);
       });
       calcLot();
     }
 
     function syncFromPrices() {
-      const entry = parseFloat(document.getElementById('entryPrice').value) || 0;
-      const sl = parseFloat(document.getElementById('slPrice').value) || 0;
+      var entry = parseFloat(document.getElementById('entryPrice').value) || 0;
+      var sl = parseFloat(document.getElementById('slPrice').value) || 0;
       if (entry > 0 && sl > 0) {
-        const pips = Math.abs(entry - sl) * 10;
+        var pips = Math.abs(entry - sl) * 10;
         document.getElementById('slPipsInput').value = pips.toFixed(1);
       }
       calcLot();
     }
 
     function syncFromPips() {
-      const entry = parseFloat(document.getElementById('entryPrice').value) || 0;
-      const pips = parseFloat(document.getElementById('slPipsInput').value) || 0;
+      var entry = parseFloat(document.getElementById('entryPrice').value) || 0;
+      var pips = parseFloat(document.getElementById('slPipsInput').value) || 0;
       if (entry > 0 && pips > 0) {
-        const diff = pips / 10;
-        const sl = direction === 'BUY' ? entry - diff : entry + diff;
-        const tp = direction === 'BUY' ? entry + (diff * 2) : entry - (diff * 2);
+        var diff = pips / 10;
+        var sl = direction === 'BUY' ? entry - diff : entry + diff;
+        var tp = direction === 'BUY' ? entry + (diff * 2) : entry - (diff * 2);
         document.getElementById('slPrice').value = sl.toFixed(2);
         document.getElementById('tpPrice').value = tp.toFixed(2);
       }
@@ -1065,47 +1040,41 @@
     }
 
     function calcLot() {
-      const bal = parseFloat(document.getElementById('balance').value) || 0;
-      const riskPct = parseFloat(document.getElementById('riskPct').value) || 0;
-      const slPips = parseFloat(document.getElementById('slPipsInput').value) || 0;
-      const entry = parseFloat(document.getElementById('entryPrice').value) || 0;
-      const tp = parseFloat(document.getElementById('tpPrice').value) || 0;
+      var bal = parseFloat(document.getElementById('balance').value) || 0;
+      var riskPct = parseFloat(document.getElementById('riskPct').value) || 0;
+      var slPips = parseFloat(document.getElementById('slPipsInput').value) || 0;
+      var entry = parseFloat(document.getElementById('entryPrice').value) || 0;
+      var tp = parseFloat(document.getElementById('tpPrice').value) || 0;
 
-      const riskMoney = bal * (riskPct / 100);
-      let lot = 0.01;
+      var riskMoney = bal * (riskPct / 100);
+      var lot = 0.01;
       if (slPips > 0 && riskMoney > 0) {
         lot = riskMoney / (slPips * 10);
       }
       lot = Math.max(0.01, Math.floor(lot * 100) / 100);
 
       document.getElementById('resLot').textContent = lot.toFixed(2);
-      const unit = accountType === 'USD' ? '$' : 'USC ';
+      var unit = accountType === 'USD' ? '$' : 'USC ';
       document.getElementById('resRiskAmt').textContent = unit + riskMoney.toFixed(2);
       document.getElementById('resSlPips').textContent = slPips.toFixed(1) + ' pips';
 
       if (entry > 0 && tp > 0 && slPips > 0) {
-        const tpPips = Math.abs(tp - entry) * 10;
-        const rr = tpPips / slPips;
+        var tpPips = Math.abs(tp - entry) * 10;
+        var rr = tpPips / slPips;
         document.getElementById('resReward').textContent = '1 : ' + rr.toFixed(1);
       } else {
         document.getElementById('resReward').textContent = '-';
       }
     }
 
-    async function pasteSignal() {
-      let text = '';
-      try {
-        text = await navigator.clipboard.readText();
-      } catch (e) {
-        text = prompt('Tempel teks sinyal XAU/USD di sini:') || '';
-      }
+    function pasteSignal() {
+      var text = prompt('Tempel teks sinyal XAU/USD di sini:') || '';
       if (!text) return;
+      var upper = text.toUpperCase();
+      if (upper.indexOf('SELL') !== -1) setDirection('SELL');
+      else if (upper.indexOf('BUY') !== -1) setDirection('BUY');
 
-      const upper = text.toUpperCase();
-      if (upper.includes('SELL')) setDirection('SELL');
-      else if (upper.includes('BUY')) setDirection('BUY');
-
-      const nums = text.match(/\b[1-5]\d{3}(?:\.\d{1,2})?\b/g);
+      var nums = text.match(/\b[1-5]\d{3}(?:\.\d{1,2})?\b/g);
       if (nums && nums.length >= 1) {
         document.getElementById('entryPrice').value = nums[0];
         if (nums[1]) document.getElementById('slPrice').value = nums[1];
@@ -1118,86 +1087,83 @@
     }
 
     function copyTradePlan() {
-      const lot = document.getElementById('resLot').textContent;
-      const entry = document.getElementById('entryPrice').value;
-      const sl = document.getElementById('slPrice').value;
-      const tp = document.getElementById('tpPrice').value;
-      const risk = document.getElementById('resRiskAmt').textContent;
-      const smc = document.getElementById('smcScoreText').textContent;
+      var lot = document.getElementById('resLot').textContent;
+      var entry = document.getElementById('entryPrice').value;
+      var sl = document.getElementById('slPrice').value;
+      var tp = document.getElementById('tpPrice').value;
+      var risk = document.getElementById('resRiskAmt').textContent;
+      var smc = document.getElementById('smcScoreText').textContent;
 
-      const msg = `📊 PLAN XAU/USD (${direction})\nEntry: ${entry}\nSL: ${sl}\nTP: ${tp}\nLot: ${lot} (${accountType})\nRisiko: ${risk}\nKonfluensi SMC: ${smc}`;
-      navigator.clipboard?.writeText(msg);
+      var msg = 'PLAN XAU/USD (' + direction + ')\nEntry: ' + entry + '\nSL: ' + sl + '\nTP: ' + tp + '\nLot: ' + lot + ' (' + accountType + ')\nRisiko: ' + risk + '\nSMC: ' + smc;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(msg).catch(function() {});
+      }
       showToast('Rencana trade disalin!');
     }
 
     function sendToAI() {
-      const lot = document.getElementById('resLot').textContent;
-      const entry = document.getElementById('entryPrice').value;
-      const sl = document.getElementById('slPrice').value;
-      const tp = document.getElementById('tpPrice').value;
-      const smc = document.getElementById('smcScoreText').textContent;
+      var lot = document.getElementById('resLot').textContent;
+      var entry = document.getElementById('entryPrice').value;
+      var sl = document.getElementById('slPrice').value;
+      var tp = document.getElementById('tpPrice').value;
+      var smc = document.getElementById('smcScoreText').textContent;
 
       document.getElementById('aiNotes').value =
-        `Rencana ${direction} XAU/USD di ${entry}, SL ${sl}, TP ${tp} (Lot ${lot} ${accountType}). Skor Checklist SMC: ${smc}. Tolong validasi struktur dan area likuiditas pada screenshot chart saya.`;
+        'Rencana ' + direction + ' XAU/USD di ' + entry + ', SL ' + sl + ', TP ' + tp + ' (Lot ' + lot + ' ' + accountType + '). Skor Checklist SMC: ' + smc + '.';
       switchTab('ai');
       showToast('Parameter dikirim ke Vision AI');
     }
 
     function sendToJournal() {
-      document.getElementById('jDir').value = `${direction} (${accountType})`;
+      document.getElementById('jDir').value = direction + ' (' + accountType + ')';
       document.getElementById('jLot').value = document.getElementById('resLot').textContent;
-      document.getElementById('jNote').value = `SMC ${document.getElementById('smcScoreText').textContent} | Entry ${document.getElementById('entryPrice').value}`;
+      document.getElementById('jNote').value = 'SMC ' + document.getElementById('smcScoreText').textContent + ' | Entry ' + document.getElementById('entryPrice').value;
       switchTab('journal');
       showToast('Data siap dicatat di Jurnal');
     }
 
-    // SMC Checklist (supports manual + AI auto-checked badge)
     function renderChecklist() {
-      const saved = JSON.parse(localStorage.getItem('xau_smc_checks') || '{}');
-      const aiFlags = JSON.parse(localStorage.getItem('xau_smc_ai_flags') || '{}');
-      const container = document.getElementById('checklistContainer');
+      var saved = JSON.parse(localStorage.getItem('xau_smc_checks') || '{}');
+      var aiFlags = JSON.parse(localStorage.getItem('xau_smc_ai_flags') || '{}');
+      var container = document.getElementById('checklistContainer');
       container.innerHTML = '';
-      let count = 0;
+      var count = 0;
 
-      smcCriteria.forEach(item => {
-        const isChecked = !!saved[item.id];
-        const isFromAI = !!aiFlags[item.id];
+      smcCriteria.forEach(function(item) {
+        var isChecked = !!saved[item.id];
+        var isFromAI = !!aiFlags[item.id];
         if (isChecked) count++;
-        const div = document.createElement('div');
+        var div = document.createElement('div');
         div.className = 'check-item' + (isChecked ? ' checked' : '');
-        div.onclick = () => toggleCheck(item.id);
-        div.innerHTML = `
-          <div class="check-box">${isChecked ? '✓' : ''}</div>
-          <div class="check-info">
-            <strong>${item.title}</strong>
-            <span>${item.desc}</span>
-          </div>
-          ${isFromAI ? '<span class="ai-tag">AI ✓</span>' : ''}
-        `;
+        div.onclick = function() { toggleCheck(item.id); };
+        div.innerHTML =
+          '<div class="check-box">' + (isChecked ? '✓' : '') + '</div>' +
+          '<div class="check-info"><strong>' + item.title + '</strong><span>' + item.desc + '</span></div>' +
+          (isFromAI ? '<span class="ai-tag">AI ✓</span>' : '');
         container.appendChild(div);
       });
 
-      const pct = Math.round((count / smcCriteria.length) * 100);
+      var pct = Math.round((count / smcCriteria.length) * 100);
       document.getElementById('smcScoreText').textContent = pct + '%';
-      document.getElementById('headerSetupBadge').textContent = `SMC Score: ${pct}%`;
-      const bar = document.getElementById('smcScoreBar');
+      document.getElementById('headerSetupBadge').textContent = 'SMC Score: ' + pct + '%';
+      var bar = document.getElementById('smcScoreBar');
       bar.style.width = pct + '%';
       bar.style.background = pct >= 67 ? 'var(--green)' : (pct >= 50 ? 'var(--gold)' : 'var(--red)');
 
-      const verdict = document.getElementById('smcVerdict');
+      var verdict = document.getElementById('smcVerdict');
       if (pct >= 80) {
-        verdict.innerHTML = '<strong style="color:var(--green);">SETUP A+ VALID:</strong> Konfluensi sangat kuat, siap eksekusi sesuai manajemen risiko.';
+        verdict.innerHTML = '<strong style="color:var(--green);">SETUP A+ VALID:</strong> Konfluensi sangat kuat.';
       } else if (pct >= 67) {
-        verdict.innerHTML = '<strong style="color:var(--gold);">SETUP LAYAK:</strong> Syarat minimal terpenuhi, pastikan SL terpasang.';
+        verdict.innerHTML = '<strong style="color:var(--gold);">SETUP LAYAK:</strong> Syarat minimal terpenuhi.';
       } else {
-        verdict.innerHTML = '<strong style="color:var(--red);">TAHAN ENTRY:</strong> Konfluensi belum cukup kuat, tunggu konfirmasi tambahan.';
+        verdict.innerHTML = '<strong style="color:var(--red);">TAHAN ENTRY:</strong> Konfluensi belum cukup kuat.';
       }
       return pct;
     }
 
     function toggleCheck(id) {
-      const saved = JSON.parse(localStorage.getItem('xau_smc_checks') || '{}');
-      const aiFlags = JSON.parse(localStorage.getItem('xau_smc_ai_flags') || '{}');
+      var saved = JSON.parse(localStorage.getItem('xau_smc_checks') || '{}');
+      var aiFlags = JSON.parse(localStorage.getItem('xau_smc_ai_flags') || '{}');
       saved[id] = !saved[id];
       if (!saved[id]) delete aiFlags[id];
       localStorage.setItem('xau_smc_checks', JSON.stringify(saved));
@@ -1212,36 +1178,35 @@
       showToast('Checklist direset');
     }
 
-    // Image Compression & Dual Upload
     function handleImageUpload(slot, input) {
-      const file = input.files && input.files[0];
+      var file = input.files && input.files[0];
       if (!file) return;
 
-      const reader = new FileReader();
+      var reader = new FileReader();
       reader.onload = function(e) {
-        const img = new Image();
+        var img = new Image();
         img.onload = function() {
-          const canvas = document.createElement('canvas');
-          const maxW = 1024;
-          let w = img.width;
-          let h = img.height;
+          var canvas = document.createElement('canvas');
+          var maxW = 1024;
+          var w = img.width;
+          var h = img.height;
           if (w > maxW) {
             h = Math.round(h * (maxW / w));
             w = maxW;
           }
           canvas.width = w;
           canvas.height = h;
-          const ctx = canvas.getContext('2d');
+          var ctx = canvas.getContext('2d');
           ctx.drawImage(img, 0, 0, w, h);
-          const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+          var dataUrl = canvas.toDataURL('image/jpeg', 0.82);
 
           if (slot === 1) imgData1 = dataUrl;
           else imgData2 = dataUrl;
 
           document.getElementById('dropZone' + slot).classList.add('has-img');
-          document.getElementById('preview' + slot).innerHTML = `<img src="${dataUrl}" alt="Chart ${slot}" />`;
+          document.getElementById('preview' + slot).innerHTML = '<img src="' + dataUrl + '" alt="Chart ' + slot + '" />';
           document.getElementById('remBtn' + slot).style.display = 'block';
-          showToast(`Screenshot ${slot} siap dianalisa`);
+          showToast('Screenshot ' + slot + ' siap dianalisa');
         };
         img.src = e.target.result;
       };
@@ -1252,11 +1217,11 @@
       if (slot === 1) {
         imgData1 = null;
         document.getElementById('imgInput1').value = '';
-        document.getElementById('preview1').innerHTML = `<div style="font-size:24px;margin:4px 0;">📊</div><div style="font-size:12px;font-weight:700;">Upload Chart Utama</div><div style="font-size:11px;color:var(--muted);">Struktur & Liquidity</div>`;
+        document.getElementById('preview1').innerHTML = '<div style="font-size:24px;margin:4px 0;">📊</div><div style="font-size:12px;font-weight:700;">Upload Chart Utama</div><div style="font-size:11px;color:var(--muted);">Struktur & Liquidity</div>';
       } else {
         imgData2 = null;
         document.getElementById('imgInput2').value = '';
-        document.getElementById('preview2').innerHTML = `<div style="font-size:24px;margin:4px 0;">🎯</div><div style="font-size:12px;font-weight:700;">Upload Chart Entry</div><div style="font-size:11px;color:var(--muted);">Opsional (MSS/FVG)</div>`;
+        document.getElementById('preview2').innerHTML = '<div style="font-size:24px;margin:4px 0;">🎯</div><div style="font-size:12px;font-weight:700;">Upload Chart Entry</div><div style="font-size:11px;color:var(--muted);">Opsional (MSS/FVG)</div>';
       }
       document.getElementById('dropZone' + slot).classList.remove('has-img');
       document.getElementById('remBtn' + slot).style.display = 'none';
@@ -1283,11 +1248,11 @@
     }
 
     async function runVisionAI() {
-      const apiKey = document.getElementById('groqApiKey').value.trim();
-      const notes = document.getElementById('aiNotes').value.trim();
-      const outBox = document.getElementById('aiResultBox');
-      const syncCard = document.getElementById('aiSyncCard');
-      const btn = document.getElementById('btnRunAI');
+      var apiKey = document.getElementById('groqApiKey').value.trim();
+      var notes = document.getElementById('aiNotes').value.trim();
+      var outBox = document.getElementById('aiResultBox');
+      var syncCard = document.getElementById('aiSyncCard');
+      var btn = document.getElementById('btnRunAI');
 
       if (!imgData1 && !imgData2 && !notes) {
         showToast('Upload minimal 1 screenshot chart MT4/MT5 dulu!');
@@ -1296,49 +1261,34 @@
 
       outBox.style.display = 'block';
       syncCard.style.display = 'none';
-      outBox.textContent = '⏳ Membaca chart & mengisi checklist SMC otomatis...';
+      outBox.textContent = 'Membaca chart & mengisi checklist SMC otomatis...';
       btn.disabled = true;
 
       if (!apiKey) {
-        setTimeout(() => {
+        setTimeout(function() {
           outBox.textContent =
-            '⚠️ MODE OFFLINE (API Key Groq belum diisi):\n\n' +
-            '1. Masukkan Groq API Key di kolom atas agar AI bisa membaca langsung screenshot MT4/MT5 dan mencentang Checklist SMC secara otomatis.\n' +
-            '2. Sementara ini, silakan centang kriteria secara manual di tab SMC Setup.';
+            'MODE OFFLINE (API Key Groq belum diisi):\n\n' +
+            '1. Masukkan Groq API Key di kolom atas agar AI bisa membaca langsung screenshot MT4/MT5 dan mencentang Checklist SMC otomatis.\n' +
+            '2. Sementara ini, silakan centang kriteria manual di tab SMC Setup.';
           btn.disabled = false;
-        }, 500);
+        }, 400);
         return;
       }
 
-      const promptText =
+      var promptText =
         'Kamu adalah analis trading XAU/USD (emas) spesialis Smart Money Concepts (SMC) & ICT. ' +
-        'Analisa screenshot chart MT4/MT5 yang dilampirkan (Gambar 1 = Timeframe Utama/HTF, Gambar 2 jika ada = Timeframe Entry/LTF). ' +
-        'Di bagian paling akhir jawabanmu, WAJIB sertakan satu blok JSON persis di dalam tag <SMC_JSON>...</SMC_JSON> dengan struktur:
-' +
-        '<SMC_JSON>{"c1_htf_bias":true,"c2_liquidity_sweep":false,"c3_mss":false,"c4_poi_fvg_ob":true,"direction":"BUY","entry":2650.00,"sl":2645.00,"tp":2660.00}</SMC_JSON>
-' +
-        'Keterangan boolean: c1_htf_bias (struktur tren jelas), c2_liquidity_sweep (terlihat sweep high/low sebelumnya), c3_mss (terlihat market structure shift/displacement), c4_poi_fvg_ob (harga di/menuju FVG atau Order Block valid). Isi angka entry, sl, tp sesuai angka harga yang terlihat di chart.
+        'Analisa screenshot chart MT4/MT5 yang dilampirkan. ' +
+        'Di bagian paling akhir jawabanmu, WAJIB sertakan satu blok JSON di dalam tag <SMC_JSON>...</SMC_JSON>:\n' +
+        '<SMC_JSON>{"c1_htf_bias":true,"c2_liquidity_sweep":false,"c3_mss":false,"c4_poi_fvg_ob":true,"direction":"BUY","entry":2650.00,"sl":2645.00,"tp":2660.00}</SMC_JSON>\n\n' +
+        'Sebelum tag <SMC_JSON>, tulis analisa ringkas Bahasa Indonesia: 1. Bias Struktur, 2. Liquidity/MSS/FVG/OB, 3. Entry/SL/TP, 4. Risiko.' +
+        (notes ? '\nCatatan Trader: ' + notes : '');
 
-' +
-        'Sebelum tag <SMC_JSON>, tulis analisa ringkas Bahasa Indonesia:
-' +
-        '1. Harga Terbaca & Bias Struktur Pasar
-' +
-        '2. Temuan Liquidity Sweep, MSS, & Area FVG/OB
-' +
-        '3. Skenario Entry, SL, dan TP1/TP2
-' +
-        '4. Peringatan Risiko.
-' +
-        (notes ? `
-Catatan Trader: ${notes}` : '');
-
-      const userContent = [{ type: 'text', text: promptText }];
+      var userContent = [{ type: 'text', text: promptText }];
       if (imgData1) userContent.push({ type: 'image_url', image_url: { url: imgData1 } });
       if (imgData2) userContent.push({ type: 'image_url', image_url: { url: imgData2 } });
 
       try {
-        const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+        var res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
           method: 'POST',
           headers: {
             'Authorization': 'Bearer ' + apiKey,
@@ -1352,21 +1302,21 @@ Catatan Trader: ${notes}` : '');
           })
         });
 
-        const data = await res.json();
+        var data = await res.json();
         if (data.error) {
-          outBox.textContent = '❌ Error Groq API: ' + (data.error.message || 'Gagal memproses gambar.');
+          outBox.textContent = 'Error Groq API: ' + (data.error.message || 'Gagal memproses gambar.');
         } else {
-          let rawText = data.choices[0].message.content || '';
-          const jsonMatch = rawText.match(/<SMC_JSON>([\s\S]*?)<\/SMC_JSON>/i);
-          const cleanText = rawText.replace(/<SMC_JSON>[\s\S]*?<\/SMC_JSON>/gi, '').trim();
+          var rawText = data.choices[0].message.content || '';
+          var jsonMatch = rawText.match(/<SMC_JSON>([\s\S]*?)<\/SMC_JSON>/i);
+          var cleanText = rawText.replace(/<SMC_JSON>[\s\S]*?<\/SMC_JSON>/gi, '').trim();
           outBox.textContent = cleanText;
 
           if (jsonMatch && jsonMatch[1]) {
             try {
-              const parsed = JSON.parse(jsonMatch[1].trim());
-              const saved = {};
-              const aiFlags = {};
-              const detectedNames = [];
+              var parsed = JSON.parse(jsonMatch[1].trim());
+              var saved = {};
+              var aiFlags = {};
+              var detectedNames = [];
 
               if (parsed.c1_htf_bias) { saved.c1 = true; aiFlags.c1 = true; detectedNames.push('HTF Bias'); }
               if (parsed.c2_liquidity_sweep) { saved.c2 = true; aiFlags.c2 = true; detectedNames.push('Liquidity Sweep'); }
@@ -1376,12 +1326,12 @@ Catatan Trader: ${notes}` : '');
 
               localStorage.setItem('xau_smc_checks', JSON.stringify(saved));
               localStorage.setItem('xau_smc_ai_flags', JSON.stringify(aiFlags));
-              const newPct = renderChecklist();
+              var newPct = renderChecklist();
 
-              document.getElementById('aiDetectedScore').textContent = `Skor SMC: ${newPct}%`;
+              document.getElementById('aiDetectedScore').textContent = 'Skor SMC: ' + newPct + '%';
               document.getElementById('aiSyncDetail').textContent =
                 detectedNames.length > 0
-                  ? 'Terdeteksi: ' + detectedNames.join(', ') + '. (C6 News/Korelasi silakan cek manual)'
+                  ? 'Terdeteksi: ' + detectedNames.join(', ')
                   : 'Belum ada konfluensi kuat terdeteksi pada chart.';
               syncCard.style.display = 'block';
 
@@ -1392,30 +1342,26 @@ Catatan Trader: ${notes}` : '');
                 lastAiTradePlan = null;
                 document.getElementById('btnApplyPrices').style.display = 'none';
               }
-
-              showToast(`Checklist SMC terisi otomatis (${newPct}%)!`);
-            } catch (e) {
-              console.warn('JSON parse skipped', e);
-            }
+              showToast('Checklist SMC terisi otomatis (' + newPct + '%)!');
+            } catch (e) {}
           }
         }
       } catch (err) {
-        outBox.textContent = '❌ Gagal terhubung ke server AI. Periksa koneksi internet Anda.';
+        outBox.textContent = 'Gagal terhubung ke server AI. Periksa koneksi internet.';
       } finally {
         btn.disabled = false;
       }
     }
 
-    // Journal & Daily Drawdown Guard
     function getTodayStr() {
-      const now = new Date();
-      const utc = now.getTime() + (now.getTimezoneOffset() * 60000);
-      const wib = new Date(utc + (3600000 * 7));
+      var now = new Date();
+      var utc = now.getTime() + (now.getTimezoneOffset() * 60000);
+      var wib = new Date(utc + (3600000 * 7));
       return wib.toISOString().slice(0, 10);
     }
 
     function saveGuardSettings() {
-      const cfg = {
+      var cfg = {
         maxSL: parseInt(document.getElementById('maxDailySL').value) || 2,
         maxLossUsd: parseFloat(document.getElementById('maxDailyLossUsd').value) || 30
       };
@@ -1425,24 +1371,24 @@ Catatan Trader: ${notes}` : '');
     }
 
     function addTrade() {
-      const dir = document.getElementById('jDir').value;
-      const lot = parseFloat(document.getElementById('jLot').value) || 0.01;
-      const pnl = parseFloat(document.getElementById('jPnl').value);
-      const note = document.getElementById('jNote').value.trim() || '-';
+      var dir = document.getElementById('jDir').value;
+      var lot = parseFloat(document.getElementById('jLot').value) || 0.01;
+      var pnl = parseFloat(document.getElementById('jPnl').value);
+      var note = document.getElementById('jNote').value.trim() || '-';
 
       if (isNaN(pnl)) {
         showToast('Isi nominal Profit/Loss terlebih dahulu');
         return;
       }
 
-      const trades = JSON.parse(localStorage.getItem('xau_trades') || '[]');
+      var trades = JSON.parse(localStorage.getItem('xau_trades') || '[]');
       trades.unshift({
         id: Date.now(),
         date: getTodayStr(),
-        dir,
-        lot,
-        pnl,
-        note
+        dir: dir,
+        lot: lot,
+        pnl: pnl,
+        note: note
       });
       localStorage.setItem('xau_trades', JSON.stringify(trades));
       document.getElementById('jPnl').value = '';
@@ -1451,35 +1397,35 @@ Catatan Trader: ${notes}` : '');
     }
 
     function deleteTrade(id) {
-      let trades = JSON.parse(localStorage.getItem('xau_trades') || '[]');
-      trades = trades.filter(t => t.id !== id);
+      var trades = JSON.parse(localStorage.getItem('xau_trades') || '[]');
+      trades = trades.filter(function(t) { return t.id !== id; });
       localStorage.setItem('xau_trades', JSON.stringify(trades));
       renderJournal();
       showToast('Item dihapus');
     }
 
     function renderJournal() {
-      const trades = JSON.parse(localStorage.getItem('xau_trades') || '[]');
-      const cfg = JSON.parse(localStorage.getItem('xau_guard_cfg') || '{"maxSL":2,"maxLossUsd":30}');
+      var trades = JSON.parse(localStorage.getItem('xau_trades') || '[]');
+      var cfg = JSON.parse(localStorage.getItem('xau_guard_cfg') || '{"maxSL":2,"maxLossUsd":30}');
       document.getElementById('maxDailySL').value = cfg.maxSL;
       document.getElementById('maxDailyLossUsd').value = cfg.maxLossUsd;
 
-      const today = getTodayStr();
-      let wins = 0;
-      let netUsd = 0;
-      let todaySLCount = 0;
-      let todayLossUsd = 0;
+      var today = getTodayStr();
+      var wins = 0;
+      var netUsd = 0;
+      var todaySLCount = 0;
+      var todayLossUsd = 0;
 
-      const listEl = document.getElementById('journalList');
+      var listEl = document.getElementById('journalList');
       listEl.innerHTML = '';
 
       if (trades.length === 0) {
         listEl.innerHTML = '<div style="text-align:center;color:var(--muted);font-size:13px;padding:16px;">Belum ada catatan transaksi.</div>';
       }
 
-      trades.forEach(t => {
-        const isUSC = t.dir.includes('USC');
-        const usdVal = isUSC ? (t.pnl / 100) : t.pnl;
+      trades.forEach(function(t) {
+        var isUSC = t.dir.indexOf('USC') !== -1;
+        var usdVal = isUSC ? (t.pnl / 100) : t.pnl;
         netUsd += usdVal;
         if (t.pnl > 0) wins++;
 
@@ -1488,73 +1434,72 @@ Catatan Trader: ${notes}` : '');
           todayLossUsd += Math.abs(usdVal);
         }
 
-        const isBuy = t.dir.startsWith('BUY');
-        const pnlColor = t.pnl >= 0 ? 'var(--green)' : 'var(--red)';
-        const unit = isUSC ? ' USC' : ' USD';
+        var isBuy = t.dir.indexOf('BUY') === 0;
+        var pnlColor = t.pnl >= 0 ? 'var(--green)' : 'var(--red)';
+        var unit = isUSC ? ' USC' : ' USD';
 
-        const row = document.createElement('div');
+        var row = document.createElement('div');
         row.className = 'trade-item';
-        row.innerHTML = `
-          <div>
-            <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;">
-              <span class="badge-dir ${isBuy ? 'badge-buy' : 'badge-sell'}">${t.dir}</span>
-              <span style="font-size:12px;color:var(--muted);">${t.lot} lot • ${t.date}</span>
-            </div>
-            <div style="font-size:12px;color:var(--muted);">${t.note}</div>
-          </div>
-          <div style="text-align:right;display:flex;align-items:center;gap:8px;">
-            <strong style="color:${pnlColor};font-size:14px;">${t.pnl >= 0 ? '+' : ''}${t.pnl}${unit}</strong>
-            <button class="del-btn" onclick="deleteTrade(${t.id})">✕</button>
-          </div>
-        `;
+        row.innerHTML =
+          '<div>' +
+            '<div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;">' +
+              '<span class="badge-dir ' + (isBuy ? 'badge-buy' : 'badge-sell') + '">' + t.dir + '</span>' +
+              '<span style="font-size:12px;color:var(--muted);">' + t.lot + ' lot • ' + t.date + '</span>' +
+            '</div>' +
+            '<div style="font-size:12px;color:var(--muted);">' + t.note + '</div>' +
+          '</div>' +
+          '<div style="text-align:right;display:flex;align-items:center;gap:8px;">' +
+            '<strong style="color:' + pnlColor + ';font-size:14px;">' + (t.pnl >= 0 ? '+' : '') + t.pnl + unit + '</strong>' +
+            '<button type="button" class="del-btn" onclick="deleteTrade(' + t.id + ')">✕</button>' +
+          '</div>';
         listEl.appendChild(row);
       });
 
-      const wr = trades.length ? Math.round((wins / trades.length) * 100) : 0;
-      document.getElementById('winRateBadge').textContent = `WR: ${wr}%`;
+      var wr = trades.length ? Math.round((wins / trades.length) * 100) : 0;
+      document.getElementById('winRateBadge').textContent = 'WR: ' + wr + '%';
       document.getElementById('statTotal').textContent = trades.length;
-      const netEl = document.getElementById('statNet');
+      var netEl = document.getElementById('statNet');
       netEl.textContent = (netUsd >= 0 ? '+$' : '-$') + Math.abs(netUsd).toFixed(2);
       netEl.style.color = netUsd >= 0 ? 'var(--green)' : 'var(--red)';
-      document.getElementById('statTodayLoss').textContent = `${todaySLCount}x`;
+      document.getElementById('statTodayLoss').textContent = todaySLCount + 'x';
 
-      const banner = document.getElementById('guardBanner');
-      const gTitle = document.getElementById('guardTitle');
-      const gDesc = document.getElementById('guardDesc');
+      var banner = document.getElementById('guardBanner');
+      var gTitle = document.getElementById('guardTitle');
+      var gDesc = document.getElementById('guardDesc');
 
       if (todaySLCount >= cfg.maxSL || todayLossUsd >= cfg.maxLossUsd) {
         banner.className = 'guard-banner active';
-        gTitle.innerHTML = '🛑 STOP TRADING HARI INI (Batas Tercapai)';
+        gTitle.textContent = 'STOP TRADING HARI INI (Batas Tercapai)';
         gTitle.style.color = 'var(--red)';
-        gDesc.textContent = `Loss hari ini: ${todaySLCount}x SL (-$${todayLossUsd.toFixed(2)}). Istirahat & evaluasi besok.`;
+        gDesc.textContent = 'Loss hari ini: ' + todaySLCount + 'x SL (-$' + todayLossUsd.toFixed(2) + '). Istirahat & evaluasi besok.';
       } else {
         banner.className = 'guard-banner safe';
-        gTitle.textContent = '🛡️ Guard Harian: Aman';
+        gTitle.textContent = 'Guard Harian: Aman';
         gTitle.style.color = 'var(--green)';
-        gDesc.textContent = `Loss hari ini: ${todaySLCount}/${cfg.maxSL}x SL (-$${todayLossUsd.toFixed(2)} / batas $${cfg.maxLossUsd})`;
+        gDesc.textContent = 'Loss hari ini: ' + todaySLCount + '/' + cfg.maxSL + 'x SL (-$' + todayLossUsd.toFixed(2) + ' / batas $' + cfg.maxLossUsd + ')';
       }
     }
 
     function exportJSON() {
-      const data = {
+      var data = {
         trades: JSON.parse(localStorage.getItem('xau_trades') || '[]'),
         guard: JSON.parse(localStorage.getItem('xau_guard_cfg') || '{"maxSL":2,"maxLossUsd":30}')
       };
-      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a');
+      var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      var a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `jurnal-xauusd-${getTodayStr()}.json`;
+      a.download = 'jurnal-xauusd-' + getTodayStr() + '.json';
       a.click();
       showToast('File backup JSON diunduh');
     }
 
     function importJSON(input) {
-      const file = input.files && input.files[0];
+      var file = input.files && input.files[0];
       if (!file) return;
-      const reader = new FileReader();
+      var reader = new FileReader();
       reader.onload = function(e) {
         try {
-          const parsed = JSON.parse(e.target.result);
+          var parsed = JSON.parse(e.target.result);
           if (Array.isArray(parsed.trades)) {
             localStorage.setItem('xau_trades', JSON.stringify(parsed.trades));
             if (parsed.guard) localStorage.setItem('xau_guard_cfg', JSON.stringify(parsed.guard));
@@ -1568,18 +1513,25 @@ Catatan Trader: ${notes}` : '');
       reader.readAsText(file);
     }
 
-    // Init
-    window.addEventListener('DOMContentLoaded', () => {
-      const savedKey = localStorage.getItem('xau_groq_key');
+    function initApp() {
+      var savedKey = localStorage.getItem('xau_groq_key');
       if (savedKey) document.getElementById('groqApiKey').value = savedKey;
+      updateClock();
+      setInterval(updateClock, 1000);
       calcLot();
       renderChecklist();
       renderJournal();
 
       if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
+        navigator.serviceWorker.register('./sw.js').catch(function() {});
       }
-    });
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
   </script>
 </body>
 </html>

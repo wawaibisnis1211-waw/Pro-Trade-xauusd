@@ -1,4 +1,4 @@
-const CACHE_NAME = 'xauusd-pro-v3';
+const CACHE_NAME = 'xauusd-pro-v4';
 const ASSETS = [
   './',
   './index.html',
