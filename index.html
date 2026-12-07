@@ -603,6 +603,65 @@
       display: none;
       white-space: nowrap;
     }
+  
+    .signal-verdict-box {
+      margin-top: 12px;
+      padding: 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      display: none;
+    }
+
+    .signal-verdict-box.buy {
+      display: block;
+      background: var(--green-soft);
+      border-color: var(--green);
+    }
+
+    .signal-verdict-box.sell {
+      display: block;
+      background: var(--red-soft);
+      border-color: var(--red);
+    }
+
+    .signal-verdict-box.wait {
+      display: block;
+      background: var(--gold-soft);
+      border-color: var(--gold);
+    }
+
+    .signal-verdict-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .signal-verdict-badge {
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+    }
+
+    .signal-verdict-box.buy .signal-verdict-badge { color: var(--green); }
+    .signal-verdict-box.sell .signal-verdict-badge { color: var(--red); }
+    .signal-verdict-box.wait .signal-verdict-badge { color: var(--gold); }
+
+    .signal-verdict-levels {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .signal-verdict-summary {
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--text);
+    }
+
   </style>
 </head>
 <body>
@@ -792,6 +851,15 @@
         <button type="button" class="btn btn-gold" id="btnRunAI" onclick="runVisionAI()">
           Analisa & Isi Checklist Otomatis
         </button>
+
+                <div id="signalVerdictBox" class="signal-verdict-box">
+          <div class="signal-verdict-top">
+            <span class="signal-verdict-badge" id="signalVerdictBadge">SINYAL: -</span>
+            <span style="font-size:11px;font-weight:800;color:var(--muted);" id="signalVerdictMeta">KESIMPULAN AI</span>
+          </div>
+          <div class="signal-verdict-levels" id="signalVerdictLevels"></div>
+          <div class="signal-verdict-summary" id="signalVerdictSummary"></div>
+        </div>
 
         <div id="aiSyncCard" class="ai-sync-card">
           <div class="ai-sync-title">
@@ -1322,6 +1390,8 @@
         return;
       }
 
+      var vBoxInit = document.getElementById('signalVerdictBox');
+      if (vBoxInit) vBoxInit.className = 'signal-verdict-box';
       outBox.style.display = 'block';
       syncCard.style.display = 'none';
       outBox.textContent = 'Membaca chart & mengisi checklist SMC otomatis...';
@@ -1342,8 +1412,8 @@
         'Kamu adalah analis trading XAU/USD (emas) spesialis Smart Money Concepts (SMC) & ICT. ' +
         'Analisa screenshot chart MT4/MT5 yang dilampirkan. ' +
         'Di bagian paling akhir jawabanmu, WAJIB sertakan satu blok JSON di dalam tag <SMC_JSON>...</SMC_JSON>:\n' +
-        '<SMC_JSON>{"c1_htf_bias":true,"c2_liquidity_sweep":false,"c3_mss":false,"c4_poi_fvg_ob":true,"direction":"BUY","entry":2650.00,"sl":2645.00,"tp":2660.00}</SMC_JSON>\n\n' +
-        'Sebelum tag <SMC_JSON>, tulis analisa ringkas Bahasa Indonesia: 1. Bias Struktur, 2. Liquidity/MSS/FVG/OB, 3. Entry/SL/TP, 4. Risiko.' +
+        '<SMC_JSON>{"c1_htf_bias":true,"c2_liquidity_sweep":false,"c3_mss":false,"c4_poi_fvg_ob":true,"direction":"BUY","entry":2650.00,"sl":2645.00,"tp":2660.00,"kesimpulan":"Kesimpulan singkat arah BUY/SELL/WAIT dan alasannya"}</SMC_JSON>\n\n' +
+        'Sebelum tag <SMC_JSON>, WAJIB awali dengan baris KESIMPULAN SINYAL yang tegas (contoh: "KESIMPULAN SINYAL: BUY XAU/USD" atau "KESIMPULAN SINYAL: SELL XAU/USD" atau "KESIMPULAN SINYAL: WAIT / NO TRADE"), lalu lanjutkan analisa ringkas Bahasa Indonesia: 1. Bias Struktur, 2. Liquidity/MSS/FVG/OB, 3. Entry/SL/TP, 4. Risiko.' +
         (notes ? '\nCatatan Trader: ' + notes : '');
 
       var userContent = [{ type: 'text', text: promptText }];
@@ -1416,6 +1486,45 @@
               localStorage.setItem('xau_smc_ai_flags', JSON.stringify(aiFlags));
               var newPct = renderChecklist();
 
+              var rawDir = String(parsed.direction || '').toUpperCase();
+              var vBox = document.getElementById('signalVerdictBox');
+              var vBadge = document.getElementById('signalVerdictBadge');
+              var vLevels = document.getElementById('signalVerdictLevels');
+              var vSummary = document.getElementById('signalVerdictSummary');
+
+              var sigMode = 'wait';
+              var sigLabel = 'WAIT / HINDARI ENTRY';
+              if (rawDir.indexOf('BUY') !== -1 || rawDir.indexOf('LONG') !== -1) {
+                sigMode = 'buy';
+                sigLabel = 'SINYAL: BUY XAU/USD';
+              } else if (rawDir.indexOf('SELL') !== -1 || rawDir.indexOf('SHORT') !== -1) {
+                sigMode = 'sell';
+                sigLabel = 'SINYAL: SELL XAU/USD';
+              } else {
+                var upClean = cleanText.toUpperCase();
+                if (upClean.indexOf('KESIMPULAN SINYAL: BUY') !== -1 || upClean.indexOf('SINYAL BUY') !== -1) {
+                  sigMode = 'buy';
+                  sigLabel = 'SINYAL: BUY XAU/USD';
+                } else if (upClean.indexOf('KESIMPULAN SINYAL: SELL') !== -1 || upClean.indexOf('SINYAL SELL') !== -1) {
+                  sigMode = 'sell';
+                  sigLabel = 'SINYAL: SELL XAU/USD';
+                }
+              }
+
+              vBox.className = 'signal-verdict-box ' + sigMode;
+              vBadge.textContent = sigLabel;
+
+              var lvlParts = [];
+              if (parsed.entry) lvlParts.push('Entry: ' + Number(parsed.entry).toFixed(2));
+              if (parsed.sl) lvlParts.push('SL: ' + Number(parsed.sl).toFixed(2));
+              if (parsed.tp) lvlParts.push('TP: ' + Number(parsed.tp).toFixed(2));
+              vLevels.textContent = lvlParts.length > 0 ? lvlParts.join('  |  ') : 'Level harga belum spesifik — tunggu konfirmasi struktur.';
+
+              var fallbackKesimpulan = cleanText.split('\n').filter(function(line) {
+                return line.trim().length > 0;
+              }).slice(-2).join(' ');
+              vSummary.textContent = 'Kesimpulan: ' + (parsed.kesimpulan || fallbackKesimpulan || 'Perhatikan konfluensi SMC sebelum eksekusi.');
+
               document.getElementById('aiDetectedScore').textContent = 'Skor SMC: ' + newPct + '%';
               document.getElementById('aiSyncDetail').textContent =
                 detectedNames.length > 0
@@ -1424,13 +1533,18 @@
               syncCard.style.display = 'block';
 
               if (parsed.entry && parsed.sl) {
-                lastAiTradePlan = parsed;
+                lastAiTradePlan = {
+                  direction: sigMode === 'buy' ? 'BUY' : (sigMode === 'sell' ? 'SELL' : parsed.direction),
+                  entry: parsed.entry,
+                  sl: parsed.sl,
+                  tp: parsed.tp
+                };
                 document.getElementById('btnApplyPrices').style.display = 'flex';
               } else {
                 lastAiTradePlan = null;
                 document.getElementById('btnApplyPrices').style.display = 'none';
               }
-              showToast('Checklist SMC terisi otomatis (' + newPct + '%)!');
+              showToast(sigLabel + ' • Skor SMC ' + newPct + '%');
             } catch (e) {}
           }
         }
