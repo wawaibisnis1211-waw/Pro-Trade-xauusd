@@ -635,7 +635,6 @@
 
   <main class="container">
 
-    <!-- TAB 1: KALKULATOR LOT -->
     <section id="tab-calc" class="tab-pane active">
       <div class="result-hero">
         <div class="result-label">Ukuran Lot Ideal XAU/USD</div>
@@ -718,7 +717,6 @@
       </div>
     </section>
 
-    <!-- TAB 2: CHECKLIST SMC / ICT -->
     <section id="tab-smc" class="tab-pane">
       <div class="card">
         <div class="card-title">
@@ -741,7 +739,6 @@
       </div>
     </section>
 
-    <!-- TAB 3: VISION AI SCREENSHOT MT4/MT5 -->
     <section id="tab-ai" class="tab-pane">
       <div class="card">
         <div class="card-title">
@@ -807,7 +804,6 @@
       </div>
     </section>
 
-    <!-- TAB 4: JURNAL & GUARD HARIAN -->
     <section id="tab-journal" class="tab-pane">
       <div class="card">
         <div class="card-title">
@@ -1247,11 +1243,18 @@
       showToast('Harga & arah dari AI diterapkan!');
     }
 
+    var DEPRECATED_MODELS = ['llama-3.2-11b-vision-preview', 'llama-3.2-90b-vision-preview'];
     var activeVisionModel = localStorage.getItem('xau_groq_vision_model') || '';
+    if (DEPRECATED_MODELS.indexOf(activeVisionModel) !== -1) {
+      activeVisionModel = '';
+      localStorage.removeItem('xau_groq_vision_model');
+    }
 
     async function getCandidateVisionModels(apiKey) {
       var candidates = [];
-      if (activeVisionModel) candidates.push(activeVisionModel);
+      if (activeVisionModel && DEPRECATED_MODELS.indexOf(activeVisionModel) === -1) {
+        candidates.push(activeVisionModel);
+      }
       try {
         var mRes = await fetch('https://api.groq.com/openai/v1/models', {
           headers: { 'Authorization': 'Bearer ' + apiKey }
@@ -1260,19 +1263,19 @@
         if (mData && Array.isArray(mData.data)) {
           var ids = mData.data.map(function(m) { return String(m.id); });
           var visionIds = ids.filter(function(id) {
+            if (DEPRECATED_MODELS.indexOf(id) !== -1) return false;
             var low = id.toLowerCase();
-            return low.indexOf('vision') !== -1 || low.indexOf('scout') !== -1 || low.indexOf('maverick') !== -1 || low.indexOf('vl') !== -1 || low.indexOf('4o') !== -1 || low.indexOf('omni') !== -1;
+            return low.indexOf('scout') !== -1 || low.indexOf('maverick') !== -1 || low.indexOf('vision') !== -1 || low.indexOf('vl') !== -1 || low.indexOf('omni') !== -1 || low.indexOf('gemma') !== -1;
           });
           visionIds.forEach(function(id) {
             if (candidates.indexOf(id) === -1) candidates.push(id);
           });
         }
       } catch (e) {}
+
       var fallbacks = [
         'meta-llama/llama-4-scout-17b-16e-instruct',
-        'meta-llama/llama-4-maverick-17b-128e-instruct',
-        'llama-3.2-90b-vision-preview',
-        'llama-3.2-11b-vision-preview'
+        'meta-llama/llama-4-maverick-17b-128e-instruct'
       ];
       fallbacks.forEach(function(fb) {
         if (candidates.indexOf(fb) === -1) candidates.push(fb);
@@ -1323,7 +1326,7 @@
       try {
         var modelsToTry = await getCandidateVisionModels(apiKey);
         var data = null;
-        var lastErrorMsg = 'Gagal memproses gambar.';
+        var triedSummary = [];
 
         for (var idx = 0; idx < modelsToTry.length; idx++) {
           var mName = modelsToTry[idx];
@@ -1349,15 +1352,16 @@
             localStorage.setItem('xau_groq_vision_model', mName);
             break;
           } else {
-            lastErrorMsg = (currentData.error && currentData.error.message) ? currentData.error.message : lastErrorMsg;
-            if (lastErrorMsg.toLowerCase().indexOf('api key') !== -1 || lastErrorMsg.toLowerCase().indexOf('invalid') !== -1 || lastErrorMsg.toLowerCase().indexOf('unauthorized') !== -1) {
+            var errText = (currentData.error && currentData.error.message) ? currentData.error.message : 'Gagal';
+            triedSummary.push(mName + ': ' + errText);
+            if (errText.toLowerCase().indexOf('api key') !== -1 || errText.toLowerCase().indexOf('invalid') !== -1 || errText.toLowerCase().indexOf('unauthorized') !== -1) {
               break;
             }
           }
         }
 
         if (!data || data.error) {
-          outBox.textContent = 'Error Groq API: ' + lastErrorMsg;
+          outBox.textContent = 'Tidak ada model Vision Groq yang berhasil untuk akun ini:\n\n' + triedSummary.join('\n\n');
         } else {
           var rawText = data.choices[0].message.content || '';
           var jsonMatch = rawText.match(/<SMC_JSON>([\s\S]*?)<\/SMC_JSON>/i);
