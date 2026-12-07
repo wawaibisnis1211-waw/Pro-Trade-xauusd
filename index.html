@@ -384,6 +384,7 @@
       border-radius: 14px;
       margin-bottom: 10px;
       cursor: pointer;
+      position: relative;
     }
 
     .check-item.checked {
@@ -410,6 +411,10 @@
       color: #0f172a;
     }
 
+    .check-info {
+      flex: 1;
+    }
+
     .check-info strong {
       display: block;
       font-size: 14px;
@@ -419,6 +424,17 @@
     .check-info span {
       font-size: 12px;
       color: var(--muted);
+    }
+
+    .ai-tag {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--blue-soft);
+      color: var(--blue);
+      border: 1px solid rgba(59, 130, 246, 0.4);
+      flex-shrink: 0;
     }
 
     .score-bar {
@@ -496,6 +512,25 @@
       line-height: 1.6;
       white-space: pre-wrap;
       margin-top: 12px;
+    }
+
+    .ai-sync-card {
+      margin-top: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--green);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: none;
+    }
+
+    .ai-sync-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--green);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
     }
 
     /* Journal List */
@@ -587,6 +622,7 @@
       z-index: 100;
       box-shadow: 0 10px 25px rgba(0,0,0,0.5);
       display: none;
+      white-space: nowrap;
     }
   </style>
 </head>
@@ -723,7 +759,7 @@
 
         <div class="grid-2" style="margin-top: 12px;">
           <button type="button" class="btn btn-outline" onclick="resetChecklist()">Reset Centang</button>
-          <button type="button" class="btn btn-gold" onclick="switchTab('ai')">Lanjut Analisa AI</button>
+          <button type="button" class="btn btn-gold" onclick="switchTab('ai')">Analisa Screenshot</button>
         </div>
       </div>
     </section>
@@ -733,7 +769,7 @@
       <div class="card">
         <div class="card-title">
           <span>Vision AI Multi-Timeframe</span>
-          <span style="font-size: 11px; color: var(--green);">MT4 / MT5 Ready</span>
+          <span style="font-size: 11px; color: var(--green);">Auto-Checklist SMC</span>
         </div>
 
         <div class="field">
@@ -773,12 +809,25 @@
 
         <div class="field">
           <label>Catatan Tambahan / Rencana Trade</label>
-          <textarea id="aiNotes" rows="3" placeholder="Contoh: Harga baru sweep Asian High di sesi London, cari konfirmasi sell di FVG M5..."></textarea>
+          <textarea id="aiNotes" rows="2" placeholder="Opsional: misal cari konfirmasi sell sesi London..."></textarea>
         </div>
 
         <button type="button" class="btn btn-gold" id="btnRunAI" onclick="runVisionAI()">
-          Analisa Screenshot Sekarang
+          Analisa & Isi Checklist Otomatis
         </button>
+
+        <!-- Auto-Sync Summary Card -->
+        <div id="aiSyncCard" class="ai-sync-card">
+          <div class="ai-sync-title">
+            <span>✅ Checklist SMC Diisi Otomatis</span>
+            <span id="aiDetectedScore">0%</span>
+          </div>
+          <div id="aiSyncDetail" style="font-size: 12px; color: var(--text); margin-bottom: 10px;"></div>
+          <div class="grid-2">
+            <button type="button" class="btn btn-outline btn-sm" onclick="switchTab('smc')">Lihat Checklist</button>
+            <button type="button" class="btn btn-green btn-sm" id="btnApplyPrices" style="display:none;" onclick="applyDetectedPrices()">Isi ke Kalkulator</button>
+          </div>
+        </div>
 
         <div id="aiResultBox" class="ai-output" style="display:none;"></div>
       </div>
@@ -786,7 +835,6 @@
 
     <!-- TAB 4: JURNAL & GUARD HARIAN -->
     <section id="tab-journal" class="tab-pane">
-      <!-- Stats -->
       <div class="card">
         <div class="card-title">
           <span>Performa Trading</span>
@@ -808,7 +856,6 @@
         </div>
       </div>
 
-      <!-- Daily Drawdown Settings -->
       <div class="card">
         <div class="card-title"><span>Pengaman Batas Rugi Harian</span></div>
         <div class="grid-2">
@@ -823,7 +870,6 @@
         </div>
       </div>
 
-      <!-- Input Trade Form -->
       <div class="card">
         <div class="card-title"><span>Catat Hasil Transaksi</span></div>
         <div class="grid-2">
@@ -854,7 +900,6 @@
         <button type="button" class="btn btn-green" onclick="addTrade()">Simpan ke Jurnal</button>
       </div>
 
-      <!-- History & Backup -->
       <div class="card">
         <div class="card-title">
           <span>Riwayat Transaksi</span>
@@ -896,6 +941,8 @@
     let direction = 'BUY';
     let imgData1 = null;
     let imgData2 = null;
+    let lastAiTradePlan = null;
+    let isPrimeSessionActive = false;
 
     const smcCriteria = [
       { id: 'c1', title: 'HTF Bias Searah (H4 / H1)', desc: 'Struktur pasar utama mendukung arah entry' },
@@ -906,16 +953,14 @@
       { id: 'c6', title: 'Korelasi Pair / DXY Mendukung', desc: 'Tidak bertabrakan dengan rilis news High Impact' }
     ];
 
-    // Toast helper
     function showToast(msg) {
       const t = document.getElementById('toast');
       t.textContent = msg;
       t.style.display = 'block';
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2400);
+      window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2600);
     }
 
-    // Navigation
     function switchTab(tab) {
       document.querySelectorAll('.tab-pane').forEach(el => el.classList.remove('active'));
       document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
@@ -927,7 +972,6 @@
     // WIB Clock & Market Session Detector
     function updateClock() {
       const now = new Date();
-      // Convert to WIB (UTC+7)
       const utc = now.getTime() + (now.getTimezoneOffset() * 60000);
       const wib = new Date(utc + (3600000 * 7));
       const hh = String(wib.getHours()).padStart(2, '0');
@@ -936,27 +980,33 @@
       document.getElementById('wibClock').textContent = `${hh}:${mm}:${ss} WIB`;
 
       const h = wib.getHours();
-      const day = wib.getDay(); // 0=Sun, 6=Sat
+      const day = wib.getDay();
       const badge = document.getElementById('sessionBadge');
 
       if (day === 0 || (day === 6 && h >= 4) || (day === 1 && h < 5)) {
         badge.textContent = 'Market Tutup (Weekend)';
         badge.className = 'session-pill off';
+        isPrimeSessionActive = false;
       } else if (h >= 19 && h < 23) {
         badge.textContent = '🔥 Overlap LDN - NY (Prime)';
         badge.className = 'session-pill';
+        isPrimeSessionActive = true;
       } else if (h >= 14 && h < 19) {
         badge.textContent = '⚡ Sesi London Aktif';
         badge.className = 'session-pill';
+        isPrimeSessionActive = true;
       } else if (h >= 23 || h < 3) {
         badge.textContent = '🇺🇸 Sesi New York';
         badge.className = 'session-pill';
+        isPrimeSessionActive = true;
       } else if (h >= 6 && h < 14) {
         badge.textContent = '🌏 Sesi Asia (Range)';
         badge.className = 'session-pill off';
+        isPrimeSessionActive = false;
       } else {
         badge.textContent = '⏸ Rollover / Spread Lebar';
         badge.className = 'session-pill off';
+        isPrimeSessionActive = false;
       }
     }
     setInterval(updateClock, 1000);
@@ -995,7 +1045,6 @@
       const entry = parseFloat(document.getElementById('entryPrice').value) || 0;
       const sl = parseFloat(document.getElementById('slPrice').value) || 0;
       if (entry > 0 && sl > 0) {
-        // 1 pip XAU/USD = 0.10 price move
         const pips = Math.abs(entry - sl) * 10;
         document.getElementById('slPipsInput').value = pips.toFixed(1);
       }
@@ -1023,8 +1072,6 @@
       const tp = parseFloat(document.getElementById('tpPrice').value) || 0;
 
       const riskMoney = bal * (riskPct / 100);
-      // Standard XAUUSD: 1.00 lot = $10 per pip (100 oz * $0.10).
-      // In USC account, 1.00 cent lot = 10 USC per pip, so formula is identical in account currency!
       let lot = 0.01;
       if (slPips > 0 && riskMoney > 0) {
         lot = riskMoney / (slPips * 10);
@@ -1036,7 +1083,6 @@
       document.getElementById('resRiskAmt').textContent = unit + riskMoney.toFixed(2);
       document.getElementById('resSlPips').textContent = slPips.toFixed(1) + ' pips';
 
-      // RR ratio
       if (entry > 0 && tp > 0 && slPips > 0) {
         const tpPips = Math.abs(tp - entry) * 10;
         const rr = tpPips / slPips;
@@ -1046,7 +1092,6 @@
       }
     }
 
-    // One-tap Signal Parser
     async function pasteSignal() {
       let text = '';
       try {
@@ -1060,8 +1105,7 @@
       if (upper.includes('SELL')) setDirection('SELL');
       else if (upper.includes('BUY')) setDirection('BUY');
 
-      // Extract 4-digit gold prices like 2650.50 or 2650
-      const nums = text.match(/[1-3]\d{3}(?:\.\d{1,2})?/g);
+      const nums = text.match(/\b[1-5]\d{3}(?:\.\d{1,2})?\b/g);
       if (nums && nums.length >= 1) {
         document.getElementById('entryPrice').value = nums[0];
         if (nums[1]) document.getElementById('slPrice').value = nums[1];
@@ -1081,13 +1125,7 @@
       const risk = document.getElementById('resRiskAmt').textContent;
       const smc = document.getElementById('smcScoreText').textContent;
 
-      const msg = `📊 PLAN XAU/USD (${direction})
-Entry: ${entry}
-SL: ${sl}
-TP: ${tp}
-Lot: ${lot} (${accountType})
-Risiko: ${risk}
-Konfluensi SMC: ${smc}`;
+      const msg = `📊 PLAN XAU/USD (${direction})\nEntry: ${entry}\nSL: ${sl}\nTP: ${tp}\nLot: ${lot} (${accountType})\nRisiko: ${risk}\nKonfluensi SMC: ${smc}`;
       navigator.clipboard?.writeText(msg);
       showToast('Rencana trade disalin!');
     }
@@ -1113,15 +1151,17 @@ Konfluensi SMC: ${smc}`;
       showToast('Data siap dicatat di Jurnal');
     }
 
-    // SMC Checklist
+    // SMC Checklist (supports manual + AI auto-checked badge)
     function renderChecklist() {
       const saved = JSON.parse(localStorage.getItem('xau_smc_checks') || '{}');
+      const aiFlags = JSON.parse(localStorage.getItem('xau_smc_ai_flags') || '{}');
       const container = document.getElementById('checklistContainer');
       container.innerHTML = '';
       let count = 0;
 
       smcCriteria.forEach(item => {
         const isChecked = !!saved[item.id];
+        const isFromAI = !!aiFlags[item.id];
         if (isChecked) count++;
         const div = document.createElement('div');
         div.className = 'check-item' + (isChecked ? ' checked' : '');
@@ -1132,6 +1172,7 @@ Konfluensi SMC: ${smc}`;
             <strong>${item.title}</strong>
             <span>${item.desc}</span>
           </div>
+          ${isFromAI ? '<span class="ai-tag">AI ✓</span>' : ''}
         `;
         container.appendChild(div);
       });
@@ -1151,22 +1192,27 @@ Konfluensi SMC: ${smc}`;
       } else {
         verdict.innerHTML = '<strong style="color:var(--red);">TAHAN ENTRY:</strong> Konfluensi belum cukup kuat, tunggu konfirmasi tambahan.';
       }
+      return pct;
     }
 
     function toggleCheck(id) {
       const saved = JSON.parse(localStorage.getItem('xau_smc_checks') || '{}');
+      const aiFlags = JSON.parse(localStorage.getItem('xau_smc_ai_flags') || '{}');
       saved[id] = !saved[id];
+      if (!saved[id]) delete aiFlags[id];
       localStorage.setItem('xau_smc_checks', JSON.stringify(saved));
+      localStorage.setItem('xau_smc_ai_flags', JSON.stringify(aiFlags));
       renderChecklist();
     }
 
     function resetChecklist() {
       localStorage.removeItem('xau_smc_checks');
+      localStorage.removeItem('xau_smc_ai_flags');
       renderChecklist();
       showToast('Checklist direset');
     }
 
-    // Image Compression & Dual Upload for Vision AI
+    // Image Compression & Dual Upload
     function handleImageUpload(slot, input) {
       const file = input.files && input.files[0];
       if (!file) return;
@@ -1221,10 +1267,26 @@ Konfluensi SMC: ${smc}`;
       showToast('Groq API Key disimpan');
     }
 
+    function applyDetectedPrices() {
+      if (!lastAiTradePlan) return;
+      if (lastAiTradePlan.direction === 'BUY' || lastAiTradePlan.direction === 'SELL') {
+        direction = lastAiTradePlan.direction;
+        document.getElementById('btnDirBuy').classList.toggle('active', direction === 'BUY');
+        document.getElementById('btnDirSell').classList.toggle('active', direction === 'SELL');
+      }
+      if (lastAiTradePlan.entry) document.getElementById('entryPrice').value = Number(lastAiTradePlan.entry).toFixed(2);
+      if (lastAiTradePlan.sl) document.getElementById('slPrice').value = Number(lastAiTradePlan.sl).toFixed(2);
+      if (lastAiTradePlan.tp) document.getElementById('tpPrice').value = Number(lastAiTradePlan.tp).toFixed(2);
+      syncFromPrices();
+      switchTab('calc');
+      showToast('Harga & arah dari AI diterapkan!');
+    }
+
     async function runVisionAI() {
       const apiKey = document.getElementById('groqApiKey').value.trim();
       const notes = document.getElementById('aiNotes').value.trim();
       const outBox = document.getElementById('aiResultBox');
+      const syncCard = document.getElementById('aiSyncCard');
       const btn = document.getElementById('btnRunAI');
 
       if (!imgData1 && !imgData2 && !notes) {
@@ -1233,38 +1295,43 @@ Konfluensi SMC: ${smc}`;
       }
 
       outBox.style.display = 'block';
-      outBox.textContent = '⏳ Membaca struktur harga, liquidity, dan zona FVG/OB dari screenshot...';
+      syncCard.style.display = 'none';
+      outBox.textContent = '⏳ Membaca chart & mengisi checklist SMC otomatis...';
       btn.disabled = true;
 
       if (!apiKey) {
         setTimeout(() => {
           outBox.textContent =
-            '⚠️ MODE OFFLINE (API Key Groq belum diisi):
-
-' +
-            '1. Pastikan harga telah menyapu likuiditas (High/Low sesi sebelumnya) sebelum mencari konfirmasi MSS.
-' +
-            '2. Masukkan Groq API Key di kolom atas agar AI dapat membaca langsung angka harga dan pola candlestick dari screenshot MT4/MT5 Anda.';
+            '⚠️ MODE OFFLINE (API Key Groq belum diisi):\n\n' +
+            '1. Masukkan Groq API Key di kolom atas agar AI bisa membaca langsung screenshot MT4/MT5 dan mencentang Checklist SMC secara otomatis.\n' +
+            '2. Sementara ini, silakan centang kriteria secara manual di tab SMC Setup.';
           btn.disabled = false;
-        }, 600);
+        }, 500);
         return;
       }
 
       const promptText =
         'Kamu adalah analis trading XAU/USD (emas) spesialis Smart Money Concepts (SMC) & ICT. ' +
         'Analisa screenshot chart MT4/MT5 yang dilampirkan (Gambar 1 = Timeframe Utama/HTF, Gambar 2 jika ada = Timeframe Entry/LTF). ' +
-        'Berikan output terstruktur dalam Bahasa Indonesia yang ringkas dan tajam:
+        'Di bagian paling akhir jawabanmu, WAJIB sertakan satu blok JSON persis di dalam tag <SMC_JSON>...</SMC_JSON> dengan struktur:
 ' +
-        '1. Harga Terbaca & Bias Struktur Pasar (Bullish / Bearish / Sideways)
+        '<SMC_JSON>{"c1_htf_bias":true,"c2_liquidity_sweep":false,"c3_mss":false,"c4_poi_fvg_ob":true,"direction":"BUY","entry":2650.00,"sl":2645.00,"tp":2660.00}</SMC_JSON>
 ' +
-        '2. Identifikasi Liquidity Sweep, MSS, serta zona FVG / Order Block terdekat
-' +
-        '3. Skenario Entry Ideal (Area Entry, Stop Loss aman, dan Target TP1/TP2 sesuai angka di chart)
-' +
-        '4. Peringatan Risiko / Invalidasi Setup.
+        'Keterangan boolean: c1_htf_bias (struktur tren jelas), c2_liquidity_sweep (terlihat sweep high/low sebelumnya), c3_mss (terlihat market structure shift/displacement), c4_poi_fvg_ob (harga di/menuju FVG atau Order Block valid). Isi angka entry, sl, tp sesuai angka harga yang terlihat di chart.
 
 ' +
-        (notes ? `Catatan Trader: ${notes}` : '');
+        'Sebelum tag <SMC_JSON>, tulis analisa ringkas Bahasa Indonesia:
+' +
+        '1. Harga Terbaca & Bias Struktur Pasar
+' +
+        '2. Temuan Liquidity Sweep, MSS, & Area FVG/OB
+' +
+        '3. Skenario Entry, SL, dan TP1/TP2
+' +
+        '4. Peringatan Risiko.
+' +
+        (notes ? `
+Catatan Trader: ${notes}` : '');
 
       const userContent = [{ type: 'text', text: promptText }];
       if (imgData1) userContent.push({ type: 'image_url', image_url: { url: imgData1 } });
@@ -1280,8 +1347,8 @@ Konfluensi SMC: ${smc}`;
           body: JSON.stringify({
             model: 'meta-llama/llama-4-scout-17b-16e-instruct',
             messages: [{ role: 'user', content: userContent }],
-            temperature: 0.3,
-            max_tokens: 900
+            temperature: 0.2,
+            max_tokens: 1000
           })
         });
 
@@ -1289,7 +1356,48 @@ Konfluensi SMC: ${smc}`;
         if (data.error) {
           outBox.textContent = '❌ Error Groq API: ' + (data.error.message || 'Gagal memproses gambar.');
         } else {
-          outBox.textContent = data.choices[0].message.content;
+          let rawText = data.choices[0].message.content || '';
+          const jsonMatch = rawText.match(/<SMC_JSON>([\s\S]*?)<\/SMC_JSON>/i);
+          const cleanText = rawText.replace(/<SMC_JSON>[\s\S]*?<\/SMC_JSON>/gi, '').trim();
+          outBox.textContent = cleanText;
+
+          if (jsonMatch && jsonMatch[1]) {
+            try {
+              const parsed = JSON.parse(jsonMatch[1].trim());
+              const saved = {};
+              const aiFlags = {};
+              const detectedNames = [];
+
+              if (parsed.c1_htf_bias) { saved.c1 = true; aiFlags.c1 = true; detectedNames.push('HTF Bias'); }
+              if (parsed.c2_liquidity_sweep) { saved.c2 = true; aiFlags.c2 = true; detectedNames.push('Liquidity Sweep'); }
+              if (parsed.c3_mss) { saved.c3 = true; aiFlags.c3 = true; detectedNames.push('MSS'); }
+              if (parsed.c4_poi_fvg_ob) { saved.c4 = true; aiFlags.c4 = true; detectedNames.push('FVG / OB'); }
+              if (isPrimeSessionActive) { saved.c5 = true; aiFlags.c5 = true; detectedNames.push('Sesi Aktif'); }
+
+              localStorage.setItem('xau_smc_checks', JSON.stringify(saved));
+              localStorage.setItem('xau_smc_ai_flags', JSON.stringify(aiFlags));
+              const newPct = renderChecklist();
+
+              document.getElementById('aiDetectedScore').textContent = `Skor SMC: ${newPct}%`;
+              document.getElementById('aiSyncDetail').textContent =
+                detectedNames.length > 0
+                  ? 'Terdeteksi: ' + detectedNames.join(', ') + '. (C6 News/Korelasi silakan cek manual)'
+                  : 'Belum ada konfluensi kuat terdeteksi pada chart.';
+              syncCard.style.display = 'block';
+
+              if (parsed.entry && parsed.sl) {
+                lastAiTradePlan = parsed;
+                document.getElementById('btnApplyPrices').style.display = 'flex';
+              } else {
+                lastAiTradePlan = null;
+                document.getElementById('btnApplyPrices').style.display = 'none';
+              }
+
+              showToast(`Checklist SMC terisi otomatis (${newPct}%)!`);
+            } catch (e) {
+              console.warn('JSON parse skipped', e);
+            }
+          }
         }
       } catch (err) {
         outBox.textContent = '❌ Gagal terhubung ke server AI. Periksa koneksi internet Anda.';
@@ -1410,7 +1518,6 @@ Konfluensi SMC: ${smc}`;
       netEl.style.color = netUsd >= 0 ? 'var(--green)' : 'var(--red)';
       document.getElementById('statTodayLoss').textContent = `${todaySLCount}x`;
 
-      // Update Daily Drawdown Guard Banner
       const banner = document.getElementById('guardBanner');
       const gTitle = document.getElementById('guardTitle');
       const gDesc = document.getElementById('guardDesc');
