@@ -867,9 +867,10 @@
             <span id="aiDetectedScore">0%</span>
           </div>
           <div id="aiSyncDetail" style="font-size: 12px; color: var(--text); margin-bottom: 10px;"></div>
-          <div class="grid-2">
-            <button type="button" class="btn btn-outline btn-sm" onclick="switchTab('smc')">Lihat Checklist</button>
-            <button type="button" class="btn btn-green btn-sm" id="btnApplyPrices" style="display:none;" onclick="applyDetectedPrices()">Isi ke Kalkulator</button>
+          <div class="grid-3">
+            <button type="button" class="btn btn-outline btn-sm" onclick="switchTab('smc')">Checklist</button>
+            <button type="button" class="btn btn-gold btn-sm" id="btnApplyPrices" style="display:none;" onclick="applyDetectedPrices()">Kalkulator</button>
+            <button type="button" class="btn btn-green btn-sm" onclick="sendToJournal()">Catat Jurnal</button>
           </div>
         </div>
 
@@ -1184,11 +1185,21 @@
     }
 
     function sendToJournal() {
+      var entryVal = document.getElementById('entryPrice').value;
+      var slVal = document.getElementById('slPrice').value;
+      var tpVal = document.getElementById('tpPrice').value;
+      var smcVal = document.getElementById('smcScoreText').textContent;
+      var vBadgeEl = document.getElementById('signalVerdictBadge');
+      var sigText = (vBadgeEl && vBadgeEl.textContent && vBadgeEl.textContent.indexOf('SINYAL:') === 0)
+        ? vBadgeEl.textContent.replace('SINYAL:', '').trim()
+        : direction;
+
       document.getElementById('jDir').value = direction + ' (' + accountType + ')';
       document.getElementById('jLot').value = document.getElementById('resLot').textContent;
-      document.getElementById('jNote').value = 'SMC ' + document.getElementById('smcScoreText').textContent + ' | Entry ' + document.getElementById('entryPrice').value;
+      document.getElementById('jNote').value =
+        sigText + ' | E: ' + entryVal + ' | SL: ' + slVal + ' | TP: ' + tpVal + ' | SMC ' + smcVal;
       switchTab('journal');
-      showToast('Data siap dicatat di Jurnal');
+      showToast('Entry, SL & TP siap dicatat di Jurnal');
     }
 
     function renderChecklist() {
@@ -1614,6 +1625,10 @@
         return;
       }
 
+      var entrySnap = document.getElementById('entryPrice') ? document.getElementById('entryPrice').value : '';
+      var slSnap = document.getElementById('slPrice') ? document.getElementById('slPrice').value : '';
+      var tpSnap = document.getElementById('tpPrice') ? document.getElementById('tpPrice').value : '';
+
       var trades = JSON.parse(localStorage.getItem('xau_trades') || '[]');
       trades.unshift({
         id: Date.now(),
@@ -1621,6 +1636,9 @@
         dir: dir,
         lot: lot,
         pnl: pnl,
+        entry: entrySnap,
+        sl: slSnap,
+        tp: tpSnap,
         note: note
       });
       localStorage.setItem('xau_trades', JSON.stringify(trades));
@@ -1675,10 +1693,13 @@
         row.className = 'trade-item';
         row.innerHTML =
           '<div>' +
-            '<div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;">' +
+            '<div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;flex-wrap:wrap;">' +
               '<span class="badge-dir ' + (isBuy ? 'badge-buy' : 'badge-sell') + '">' + t.dir + '</span>' +
               '<span style="font-size:12px;color:var(--muted);">' + t.lot + ' lot • ' + t.date + '</span>' +
             '</div>' +
+            ((t.entry || t.sl || t.tp)
+              ? '<div style="font-size:12px;font-weight:700;color:var(--text);margin-bottom:3px;">Entry: ' + (t.entry || '-') + '  |  SL: ' + (t.sl || '-') + '  |  TP: ' + (t.tp || '-') + '</div>'
+              : '') +
             '<div style="font-size:12px;color:var(--muted);">' + t.note + '</div>' +
           '</div>' +
           '<div style="text-align:right;display:flex;align-items:center;gap:8px;">' +
